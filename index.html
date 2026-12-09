@@ -53,6 +53,12 @@
       --accent-secondary-soft: #e0f2fe;
       --accent-secondary-soft-hover: #bae6fd;
       --accent-secondary-border: rgba(14, 165, 233, 0.35);
+      --success-bg: #dcfce7;
+      --success-text: #15803d;
+      --success-border: rgba(22, 163, 74, 0.35);
+      --warning-bg: #fef3c7;
+      --warning-text: #b45309;
+      --warning-border: rgba(217, 119, 6, 0.35);
       --partner-accent: #2563eb;
       --partner-text: #1d4ed8;
       --partner-soft: #dbeafe;
@@ -101,6 +107,12 @@
       --accent-secondary-soft: rgba(56, 189, 248, 0.16);
       --accent-secondary-soft-hover: rgba(56, 189, 248, 0.25);
       --accent-secondary-border: rgba(56, 189, 248, 0.42);
+      --success-bg: rgba(34, 197, 94, 0.16);
+      --success-text: #86efac;
+      --success-border: rgba(34, 197, 94, 0.4);
+      --warning-bg: rgba(245, 158, 11, 0.16);
+      --warning-text: #fcd34d;
+      --warning-border: rgba(245, 158, 11, 0.4);
       --partner-accent: #3b82f6;
       --partner-text: #93c5fd;
       --partner-soft: rgba(59, 130, 246, 0.18);
@@ -118,8 +130,17 @@
       --logo-outline: #0f172a;
     }
 
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { max-width: 100%; overflow-x: clip; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      max-width: 100%;
+      overflow-x: clip;
+    }
+
     body {
       max-width: 100%;
       overflow-x: clip;
@@ -131,6 +152,11 @@
       overflow-wrap: break-word;
       transition: background-color 0.25s ease, color 0.25s ease;
     }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
     body::before {
       content: "";
       position: fixed;
@@ -145,338 +171,2518 @@
       pointer-events: none;
       z-index: -1;
     }
-    .container { width: 100%; max-width: 1120px; min-width: 0; margin: 0 auto; padding: 0 16px; }
-    @media (min-width: 640px) { .container { padding: 0 24px; } }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      min-width: 0;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding: 0 24px;
+      }
+    }
 
     /* Header */
     .site-header {
-      position: sticky; top: 0; z-index: 50; width: 100%;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      width: 100%;
+      max-width: 100%;
       background: var(--bg-header);
-      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
       box-shadow: 0 2px 14px rgba(15, 23, 42, 0.04);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
     }
-    .header-inner { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
-    @media (min-width: 640px) { .header-inner { height: 72px; } }
-    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text-primary); flex-shrink: 0; cursor: pointer; }
-    .brand-logo { width: 46px; height: 31px; flex-shrink: 0; filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.16)); }
-    @media (min-width: 640px) { .brand-logo { width: 56px; height: 38px; } }
-    .brand-name { font-weight: 800; font-size: 15.5px; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; color: var(--text-primary); }
-    @media (min-width: 640px) { .brand-name { font-size: 18px; } }
-    .brand-name span { color: var(--accent); }
 
-    .view-switcher { display: flex; align-items: center; background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: 11px; padding: 3px; gap: 4px; }
+    .header-inner {
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    @media (min-width: 640px) {
+      .header-inner {
+        height: 72px;
+      }
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-primary);
+      flex-shrink: 0;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .brand-logo {
+      width: 46px;
+      height: 31px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.16));
+    }
+
+    @media (min-width: 640px) {
+      .brand-logo {
+        width: 56px;
+        height: 38px;
+      }
+    }
+
+    .brand-name {
+      font-weight: 800;
+      font-size: 15.5px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      color: var(--text-primary);
+    }
+
+    @media (min-width: 640px) {
+      .brand-name {
+        font-size: 18px;
+      }
+    }
+
+    .brand-name span {
+      color: var(--accent);
+    }
+
+    /* Top View Switcher */
+    .view-switcher {
+      display: flex;
+      align-items: center;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 4px;
+      min-width: 0;
+      max-width: 100%;
+    }
+
     .view-tab-btn {
-      background: transparent; border: none; color: var(--text-secondary); font-family: var(--font-sans);
-      font-size: 12px; font-weight: 700; padding: 7px 10px; border-radius: 8px; cursor: pointer;
-      white-space: nowrap; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 6px;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      min-width: 0;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       -webkit-tap-highlight-color: transparent;
     }
-    @media (min-width: 640px) { .view-tab-btn { font-size: 13px; padding: 8px 14px; } }
-    .view-tab-btn:hover { color: var(--text-primary); }
-    .view-tab-btn.active[data-view="service"] { background: var(--accent); color: #ffffff; box-shadow: 0 2px 10px var(--accent-glow); }
-    .view-tab-btn.active[data-view="partner"] { background: var(--partner-accent); color: #ffffff; box-shadow: 0 2px 12px var(--partner-glow); }
-    .partner-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--partner-accent); flex-shrink: 0; }
-    .view-tab-btn.active .partner-dot { background: #ffffff; }
-    .view-tab-btn[data-view="service"]::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
-    .view-tab-btn.active[data-view="service"]::before { background: #ffffff; }
 
-    .nav-links { display: none; align-items: center; gap: 18px; }
-    .nav-links a { color: var(--text-secondary); text-decoration: none; font-size: 13.5px; font-weight: 600; transition: color 0.2s ease; }
-    .nav-links a:hover { color: var(--accent); }
-    .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-
-    .theme-toggle-btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 38px; padding: 0 11px;
-      background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: 10px;
-      color: var(--text-primary); font-family: var(--font-sans); font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
-      transition: all 0.2s ease;
+    @media (min-width: 640px) {
+      .view-tab-btn {
+        font-size: 13px;
+        padding: 8px 14px;
+      }
     }
-    .theme-toggle-btn:hover { border-color: var(--accent-secondary); background: var(--accent-secondary-soft); color: var(--accent-secondary-text); }
-    .theme-toggle-btn .icon-sun { display: none; }
-    .theme-toggle-btn .icon-moon { display: inline-flex; }
-    html[data-theme="dark"] .theme-toggle-btn .icon-sun { display: inline-flex; }
-    html[data-theme="dark"] .theme-toggle-btn .icon-moon { display: none; }
-    .theme-toggle-label { display: none; }
-    @media (min-width: 480px) { .theme-toggle-label { display: inline; } }
+
+    .view-tab-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .view-tab-btn.active[data-view="service"] {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 10px var(--accent-glow);
+    }
+
+    .view-tab-btn.active[data-view="partner"] {
+      background: var(--partner-accent);
+      color: #ffffff;
+      box-shadow: 0 2px 12px var(--partner-glow);
+    }
+
+    .partner-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--partner-accent);
+      flex-shrink: 0;
+    }
+
+    .view-tab-btn.active .partner-dot {
+      background: #ffffff;
+    }
+
+    .view-tab-btn[data-view="service"]::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .view-tab-btn.active[data-view="service"]::before {
+      background: #ffffff;
+    }
+
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: color 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Theme Toggle Button */
+    .theme-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 11px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .theme-toggle-btn:hover {
+      border-color: var(--accent-secondary);
+      background: var(--accent-secondary-soft);
+      color: var(--accent-secondary-text);
+    }
+
+    .theme-toggle-btn .icon-sun {
+      display: none;
+    }
+
+    .theme-toggle-btn .icon-moon {
+      display: inline-flex;
+    }
+
+    html[data-theme="dark"] .theme-toggle-btn .icon-sun {
+      display: inline-flex;
+    }
+
+    html[data-theme="dark"] .theme-toggle-btn .icon-moon {
+      display: none;
+    }
+
+    .theme-toggle-label {
+      display: none;
+    }
+
+    @media (min-width: 480px) {
+      .theme-toggle-label {
+        display: inline;
+      }
+    }
 
     .btn-primary, .btn-partner, .btn-secondary {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 10px;
-      font-family: var(--font-sans); font-weight: 700; text-decoration: none; cursor: pointer; text-align: center;
-      transition: all 0.2s ease; -webkit-tap-highlight-color: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 10px;
+      font-family: var(--font-sans);
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      max-width: 100%;
+      text-align: center;
+      transition: all 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
     }
-    .btn-primary { background: var(--accent); color: #ffffff; border: none; padding: 9px 13px; font-size: 12.5px; box-shadow: 0 4px 14px var(--accent-glow); }
-    @media (min-width: 640px) { .btn-primary { padding: 10px 16px; font-size: 13.5px; } }
-    .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
-    .btn-partner { background: var(--partner-accent); color: #ffffff; border: none; padding: 12px 18px; font-size: 14px; box-shadow: 0 4px 16px var(--partner-glow); }
-    .btn-partner:hover { filter: brightness(1.08); transform: translateY(-1px); }
-    .btn-secondary { background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-strong); padding: 11px 16px; font-size: 13.5px; font-weight: 600; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); }
-    .btn-secondary:hover { border-color: var(--accent-secondary); background: var(--accent-secondary-soft); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      padding: 9px 13px;
+      font-size: 12.5px;
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+
+    @media (min-width: 640px) {
+      .btn-primary {
+        padding: 10px 16px;
+        font-size: 13.5px;
+      }
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .btn-partner {
+      background: var(--partner-accent);
+      color: #ffffff;
+      border: none;
+      padding: 12px 18px;
+      font-size: 14px;
+      box-shadow: 0 4px 16px var(--partner-glow);
+    }
+
+    .btn-partner:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      padding: 11px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent-secondary);
+      background: var(--accent-secondary-soft);
+    }
 
     .menu-toggle {
-      display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px;
-      background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: 10px; color: var(--text-primary); cursor: pointer;
-    }
-    .mobile-menu { display: none; flex-direction: column; padding: 8px 16px 16px; background: var(--bg-card); border-bottom: 1px solid var(--border); }
-    .mobile-menu.open { display: flex; }
-    .mobile-menu a, .mobile-menu button {
-      background: none; border: none; text-align: left; font-family: var(--font-sans); color: var(--text-secondary);
-      text-decoration: none; font-size: 15px; font-weight: 600; padding: 11px 4px; border-bottom: 1px solid var(--border); cursor: pointer;
-    }
-    .mobile-menu a:last-child, .mobile-menu button:last-child { border-bottom: none; }
-    .mobile-menu .partner-mobile-link { color: var(--partner-text); font-weight: 700; }
-    .desktop-only-cta { display: none; }
-    @media (min-width: 1020px) {
-      .nav-links { display: flex; }
-      .desktop-only-cta { display: inline-flex; }
-      .menu-toggle { display: none; }
-      .mobile-menu { display: none !important; }
-    }
-    @media (max-width: 639px) {
-      .header-inner { height: auto; flex-wrap: wrap; padding: 10px 0; gap: 10px; }
-      .brand { order: 1; }
-      .header-actions { order: 2; }
-      .view-switcher { order: 3; width: 100%; justify-content: space-between; }
-      .view-tab-btn { flex: 1; justify-content: center; padding: 8px 6px; font-size: 11.5px; }
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      color: var(--text-primary);
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
-    /* Dodatkowy pasek podzakładek w sekcji Serwisu */
-    .service-subbar-wrap { padding-top: 16px; }
+    .mobile-menu {
+      display: none;
+      flex-direction: column;
+      padding: 8px 16px 16px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mobile-menu.open {
+      display: flex;
+    }
+
+    .mobile-menu a,
+    .mobile-menu button {
+      background: none;
+      border: none;
+      text-align: left;
+      font-family: var(--font-sans);
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 11px 4px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .mobile-menu a:last-child,
+    .mobile-menu button:last-child {
+      border-bottom: none;
+    }
+
+    .mobile-menu .partner-mobile-link {
+      color: var(--partner-text);
+      font-weight: 700;
+    }
+
+    .desktop-only-cta {
+      display: none;
+    }
+
+    @media (min-width: 1060px) {
+      .nav-links {
+        display: flex;
+      }
+      .desktop-only-cta {
+        display: inline-flex;
+      }
+      .menu-toggle {
+        display: none;
+      }
+      .mobile-menu {
+        display: none !important;
+      }
+    }
+
+    @media (max-width: 639px) {
+      .header-inner {
+        height: auto;
+        flex-wrap: wrap;
+        padding: 10px 0;
+        gap: 10px;
+      }
+      .brand {
+        order: 1;
+      }
+      .header-actions {
+        order: 2;
+      }
+      .view-switcher {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+      }
+      .view-tab-btn {
+        flex: 1;
+        justify-content: center;
+        padding: 8px 6px;
+        font-size: 11.5px;
+      }
+    }
+
+    /* Service Sub-navigation Bar */
+    .service-subbar-wrap {
+      padding-top: 16px;
+    }
+
     .service-subbar {
-      display: flex; flex-wrap: wrap; gap: 8px;
-      background: var(--bg-card); border: 1px solid var(--border-strong);
-      border-radius: 14px; padding: 7px; box-shadow: var(--shadow-card);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 7px;
+      box-shadow: var(--shadow-card);
     }
+
     .service-subtab {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: transparent; border: 1px solid transparent; border-radius: 10px;
-      padding: 9px 14px; color: var(--text-secondary); font-family: var(--font-sans);
-      font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 9px 14px;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
     }
-    .service-subtab svg { flex-shrink: 0; }
-    .service-subtab:hover { color: var(--text-primary); background: var(--bg-elevated); }
+
+    .service-subtab svg {
+      flex-shrink: 0;
+    }
+
+    .service-subtab:hover {
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+    }
+
     .service-subtab.active {
-      background: var(--accent-soft); border-color: var(--accent-soft-border); color: var(--accent-badge-text);
+      background: var(--accent-soft);
+      border-color: var(--accent-soft-border);
+      color: var(--accent-badge-text);
     }
+
     .subtab-soon-pill {
-      font-family: var(--font-mono); font-size: 10px; font-weight: 700; text-transform: uppercase;
-      padding: 2px 7px; border-radius: 6px;
-      background: var(--accent-secondary-soft); color: var(--accent-secondary-text);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--accent-secondary-soft);
+      color: var(--accent-secondary-text);
       border: 1px solid var(--accent-secondary-border);
     }
 
-    .page-view, .service-subview { display: none; width: 100%; animation: fadeView 0.25s ease; }
-    .page-view.active, .service-subview.active { display: block; }
-    @keyframes fadeView { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    /* Page Views & Subviews Visibility */
+    .page-view, .service-subview {
+      display: none;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      animation: fadeView 0.25s ease;
+    }
 
-    /* Hero & Sekcje */
-    .hero { padding: 30px 0 28px; }
-    @media (min-width: 768px) { .hero { padding: 44px 0 38px; } }
+    .page-view.active, .service-subview.active {
+      display: block;
+    }
+
+    @keyframes fadeView {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero */
+    .hero {
+      padding: 30px 0 28px;
+    }
+
+    @media (min-width: 768px) {
+      .hero {
+        padding: 44px 0 38px;
+      }
+    }
+
     .hero-eyebrow {
-      display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono);
-      font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
-      color: var(--accent-secondary-text); background: var(--accent-secondary-soft);
-      border: 1px solid var(--accent-secondary-border); padding: 6px 13px; border-radius: 999px; margin-bottom: 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent-secondary-text);
+      background: var(--accent-secondary-soft);
+      border: 1px solid var(--accent-secondary-border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+      max-width: 100%;
     }
-    .hero-eyebrow.partner-badge { color: var(--partner-text); background: var(--partner-soft); border-color: var(--partner-border); }
-    .hero-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
-    .hero-dot.blue { background: var(--partner-accent); }
-    .hero h1 { font-size: clamp(26px, 6.4vw, 50px); font-weight: 800; line-height: 1.13; letter-spacing: -0.025em; max-width: 840px; margin-bottom: 14px; color: var(--text-primary); }
-    .hero h1 .new-word { color: var(--accent); }
-    .hero h1 .blue { color: var(--partner-accent); }
-    .hero-subline { font-size: clamp(16px, 3.4vw, 21px); font-weight: 700; color: var(--text-subline); margin-bottom: 12px; line-height: 1.35; }
-    .hero-desc { color: var(--text-secondary); font-size: 14.5px; max-width: 720px; margin-bottom: 22px; }
-    @media (min-width: 640px) { .hero-desc { font-size: 16px; margin-bottom: 26px; } }
-    .hero-desc strong { color: var(--text-primary); }
-    .hero-cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 26px; }
 
-    .perks-strip { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-    @media (min-width: 560px) { .perks-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (min-width: 960px) { .perks-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-    .perk-chip { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 13px 15px; display: flex; align-items: flex-start; gap: 11px; box-shadow: var(--shadow-card); }
-    .perk-icon { width: 8px; height: 8px; border-radius: 2px; background: var(--accent); margin-top: 6px; flex-shrink: 0; }
-    .perk-chip:nth-child(even) .perk-icon { background: var(--accent-secondary); }
-    .perk-icon.blue { background: var(--partner-accent) !important; }
-    .perk-chip strong { display: block; font-size: 13px; font-weight: 700; color: var(--text-primary); margin-bottom: 2px; }
-    .perk-chip span { font-size: 12px; color: var(--text-secondary); display: block; }
-
-    .promo-banner {
-      background: var(--promo-bg); border: 1px solid var(--accent-secondary-border); border-left: 4px solid var(--accent);
-      border-radius: 12px; padding: 14px 18px; margin: 4px auto 0; max-width: 1072px;
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; box-shadow: var(--shadow-card);
+    .hero-eyebrow.partner-badge {
+      color: var(--partner-text);
+      background: var(--partner-soft);
+      border-color: var(--partner-border);
     }
-    .promo-title { display: block; color: var(--accent-secondary-text); font-size: 0.92rem; letter-spacing: 0.4px; }
-    .promo-text { margin: 4px 0 0 0; font-size: 0.9rem; color: var(--text-body); max-width: 760px; }
-    .promo-text .promo-percent { color: var(--accent); }
-    .promo-date-badge { background: var(--promo-pill-bg); border: 1px solid var(--accent-secondary-border); color: var(--accent-secondary-text); padding: 6px 12px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; white-space: nowrap; }
 
-    section { padding: 34px 0; }
-    @media (min-width: 768px) { section { padding: 46px 0; } }
-    .section-header { margin-bottom: 20px; }
-    .section-header h2 { font-size: clamp(22px, 5vw, 34px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; margin-bottom: 8px; color: var(--text-primary); }
-    .section-header p { color: var(--text-secondary); font-size: 14.5px; max-width: 740px; }
-    .section-header strong { color: var(--text-primary); }
-
-    .bn-tabs-wrapper { display: flex; justify-content: center; margin: 22px 0 20px; }
-    .bn-tabs { display: inline-flex; align-items: center; gap: 24px; border-bottom: 2px solid var(--border); padding: 0 8px; }
-    @media (min-width: 480px) { .bn-tabs { gap: 40px; } }
-    .bn-tab { background: transparent; border: none; padding: 8px 0 0; cursor: pointer; color: var(--text-muted); font-family: var(--font-sans); font-size: 15.5px; font-weight: 700; transition: color 0.2s ease; }
-    .bn-tab:hover { color: var(--text-primary); }
-    .bn-tab.active { color: var(--accent); }
-    .bn-tab-label { position: relative; display: inline-block; padding-bottom: 10px; }
-    .bn-tab-label::after { content: ""; position: absolute; left: 0; bottom: -2px; width: 100%; height: 3px; background: var(--accent); border-radius: 999px; transform: scaleX(0); transition: transform 0.25s ease; }
-    .bn-tab.active .bn-tab-label::after { transform: scaleX(1); }
-
-    .category-notice { display: none; max-width: 760px; margin: 0 auto 20px; background: var(--accent-secondary-soft); border: 1px solid var(--accent-secondary-border); border-radius: var(--radius-md); padding: 11px 14px; font-size: 13px; color: var(--text-body); text-align: center; }
-    .category-notice.visible { display: block; }
-    .category-notice strong { color: var(--accent-secondary-text); }
-
-    .cards-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-bottom: 26px; }
-    @media (min-width: 740px) { .cards-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-    .service-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 22px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; box-shadow: var(--shadow-card); transition: all 0.2s ease; }
-    .service-card:hover { background: var(--bg-card-hover); border-color: var(--accent-secondary); transform: translateY(-2px); }
-    .service-card.selected { border: 2px solid var(--accent); background: var(--selected-card-bg); box-shadow: 0 12px 28px rgba(220, 38, 38, 0.12); }
-    .card-badge { display: inline-block; font-family: var(--font-mono); font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--accent-secondary-text); background: var(--accent-secondary-soft); border: 1px solid var(--accent-secondary-border); border-radius: 6px; padding: 4px 8px; margin-bottom: 12px; }
-    .service-card.selected .card-badge { color: var(--accent-badge-text); border-color: var(--accent-soft-border); background: var(--accent-soft); }
-    .card-title { font-size: 18px; font-weight: 800; margin-bottom: 8px; color: var(--text-primary); }
-    .card-price-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .price-final { font-size: 26px; font-weight: 800; color: var(--text-primary); }
-    .price-old { font-size: 14px; color: var(--text-muted); text-decoration: line-through; }
-    .price-unit { font-size: 12.5px; color: var(--text-muted); }
-    .discount-pill { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; color: var(--accent-secondary-text); background: var(--accent-secondary-soft); border: 1px solid var(--accent-secondary-border); padding: 2px 7px; border-radius: 6px; }
-    .card-desc { font-size: 13.5px; color: var(--text-secondary); margin-bottom: 16px; }
-    .card-features { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
-    .card-features li { display: flex; align-items: flex-start; gap: 9px; font-size: 13px; color: var(--text-body); }
-    .card-features li::before { content: ""; width: 6px; height: 6px; border-radius: 1.5px; background: var(--accent-secondary); margin-top: 6px; flex-shrink: 0; }
-    .card-select-btn { width: 100%; padding: 11px 14px; border-radius: 10px; font-family: var(--font-sans); font-size: 13px; font-weight: 700; cursor: pointer; border: 1px solid var(--border-strong); background: var(--bg-elevated); color: var(--text-primary); transition: all 0.2s ease; }
-    .service-card.selected .card-select-btn { background: var(--accent); border-color: var(--accent); color: #ffffff; }
-
-    /* Kalkulator & Podsumowanie */
-    .summary-panel { background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); padding: 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; box-shadow: var(--shadow-card); }
-    @media (min-width: 860px) { .summary-panel { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); padding: 28px; } }
-    .form-group { margin-bottom: 14px; }
-    .form-label { display: block; font-size: 11.5px; font-family: var(--font-mono); font-weight: 700; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 7px; }
-    .form-input, .form-select { width: 100%; background: var(--bg-input); border: 1px solid var(--border-strong); border-radius: 10px; padding: 11px 13px; color: var(--text-primary); font-family: var(--font-sans); font-size: 15px; outline: none; transition: border-color 0.2s ease, background 0.2s ease; }
-    .form-input:focus, .form-select:focus { border-color: var(--accent-secondary); background: var(--bg-card); }
-    .addon-toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; background: var(--accent-secondary-soft); border: 1px solid var(--accent-secondary-border); border-radius: 10px; padding: 11px 13px; cursor: pointer; font-size: 13px; color: var(--text-primary); }
-    .addon-toggle.hidden { display: none; }
-    .addon-toggle input { accent-color: var(--accent); width: 18px; height: 18px; flex-shrink: 0; cursor: pointer; }
-    .price-breakdown { background: var(--bg-input); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-top: 14px; }
-    .breakdown-line { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--text-secondary); margin-bottom: 7px; }
-    .breakdown-line strong { text-align: right; color: var(--text-primary); }
-    .breakdown-line.discount { color: var(--accent-secondary-text); font-weight: 700; }
-    .breakdown-total { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--border); padding-top: 11px; margin-top: 8px; font-weight: 800; font-size: 16px; }
-    .breakdown-total span:last-child { color: var(--accent); font-size: 23px; }
-    .message-box { width: 100%; min-height: 165px; background: var(--bg-input); border: 1px solid var(--border-strong); border-radius: 12px; padding: 12px; color: var(--text-body); font-family: var(--font-mono); font-size: 12px; line-height: 1.5; resize: vertical; margin-bottom: 12px; }
-    .summary-actions { display: grid; grid-template-columns: 1fr; gap: 9px; }
-    @media (min-width: 460px) {
-      .summary-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .summary-actions .btn-full { grid-column: 1 / -1; }
+    @media (min-width: 640px) {
+      .hero-eyebrow {
+        font-size: 11px;
+        letter-spacing: 0.07em;
+        padding: 6px 14px;
+        margin-bottom: 18px;
+      }
     }
-    .summary-actions .btn-primary, .summary-actions .btn-secondary { width: 100%; padding: 12px 14px; font-size: 13.5px; }
 
-    /* Karuzela 4-w-1 */
-    .info-hub-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; max-width: 760px; margin: 0 auto 28px; padding: 8px; background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 14px; box-shadow: var(--shadow-card); }
-    .info-arrow-btn { width: 40px; height: 40px; flex-shrink: 0; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--bg-elevated); color: var(--text-primary); font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: all 0.2s ease; }
-    .info-arrow-btn:hover { border-color: var(--accent-secondary); background: var(--accent-secondary-soft); color: var(--accent-secondary-text); }
-    .info-hub-pills { display: flex; gap: 6px; flex: 1; min-width: 0; }
-    .info-pill-btn { flex: 1; padding: 10px 6px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--text-secondary); font-size: 0.85rem; font-weight: 700; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: all 0.2s ease; }
-    .info-pill-btn:hover { color: var(--text-primary); }
-    .info-pill-btn.active { background: var(--accent-secondary-soft); border-color: var(--accent-secondary-border); color: var(--accent-secondary-text); }
-    .info-slide { display: none; animation: fadeView 0.25s ease; }
-    .info-slide.active { display: block; }
+    .hero-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent-glow);
+      flex-shrink: 0;
+    }
 
-    .materials-grid, .steps-grid, .contact-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-    @media (min-width: 580px) { .materials-grid, .steps-grid, .contact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .hero-dot.blue {
+      background: var(--partner-accent);
+      box-shadow: 0 0 8px var(--partner-glow);
+    }
+
+    .hero h1 {
+      font-size: clamp(26px, 6.4vw, 50px);
+      font-weight: 800;
+      line-height: 1.13;
+      letter-spacing: -0.025em;
+      max-width: 840px;
+      margin-bottom: 14px;
+      color: var(--text-primary);
+    }
+
+    .hero h1 .brand-word {
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .hero h1 .new-word {
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .hero h1 .blue {
+      color: var(--partner-accent);
+    }
+
+    .hero-subline {
+      font-size: clamp(16px, 3.4vw, 21px);
+      font-weight: 700;
+      color: var(--text-subline);
+      margin-bottom: 12px;
+      line-height: 1.35;
+    }
+
+    .hero-desc {
+      color: var(--text-secondary);
+      font-size: 14.5px;
+      max-width: 720px;
+      margin-bottom: 22px;
+    }
+
+    .hero-desc strong {
+      color: var(--text-primary);
+    }
+
+    @media (min-width: 640px) {
+      .hero-desc {
+        font-size: 16px;
+        margin-bottom: 26px;
+      }
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+
+    @media (min-width: 540px) {
+      .hero-cta-row {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 30px;
+      }
+    }
+
+    .hero-cta-row .btn-primary,
+    .hero-cta-row .btn-secondary,
+    .hero-cta-row .btn-partner {
+      width: 100%;
+      padding: 13px 18px;
+      font-size: 13.5px;
+    }
+
+    @media (min-width: 540px) {
+      .hero-cta-row .btn-primary,
+      .hero-cta-row .btn-secondary,
+      .hero-cta-row .btn-partner {
+        width: auto;
+        font-size: 14px;
+        padding: 13px 20px;
+      }
+    }
+
+    .perks-strip {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 560px) {
+      .perks-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+    }
+
     @media (min-width: 960px) {
-      .materials-grid, .steps-grid, .contact-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-      .contact-grid.contact-grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .perks-strip {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
     }
-    .material-card, .step-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow-card); }
-    .material-tag, .step-num { font-family: var(--font-mono); font-size: 11px; color: var(--accent-secondary-text); font-weight: 700; text-transform: uppercase; margin-bottom: 7px; display: block; }
-    .step-num { color: var(--accent); }
-    .material-tag.blue { color: var(--partner-text); }
-    .material-card h3, .step-card h3 { font-size: 16.5px; font-weight: 800; margin-bottom: 7px; color: var(--text-primary); }
-    .material-card p, .step-card p { font-size: 13.5px; color: var(--text-secondary); }
 
-    /* FAQ, Kontakt, Prawne */
-    .faq-list { display: flex; flex-direction: column; gap: 10px; max-width: 820px; }
-    .faq-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 15px 18px; box-shadow: var(--shadow-card); }
-    .faq-item summary { font-weight: 700; font-size: 14.5px; color: var(--text-primary); cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-    .faq-item summary::-webkit-details-marker { display: none; }
-    .faq-item summary::after { content: "+"; color: var(--accent-secondary-text); font-family: var(--font-mono); font-size: 18px; }
-    .faq-item[open] summary::after { content: "−"; color: var(--accent); }
-    .faq-item p { margin-top: 10px; font-size: 13.5px; color: var(--text-secondary); }
+    .perk-chip {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      min-width: 0;
+      box-shadow: var(--shadow-card);
+    }
 
-    .contact-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px; text-decoration: none; color: var(--text-primary); display: flex; flex-direction: column; justify-content: space-between; gap: 12px; box-shadow: var(--shadow-card); transition: all 0.2s ease; }
-    .contact-card:hover { border-color: var(--accent-secondary); transform: translateY(-2px); }
-    .contact-card.partner-theme:hover { border-color: var(--partner-accent); }
-    .contact-card-top { display: flex; align-items: center; justify-content: space-between; }
-    .contact-icon-box { width: 38px; height: 38px; border-radius: 10px; background: var(--accent-soft); border: 1px solid var(--accent-soft-border); color: var(--accent); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .contact-card:nth-child(even) .contact-icon-box { background: var(--accent-secondary-soft); border-color: var(--accent-secondary-border); color: var(--accent-secondary-text); }
-    .contact-icon-box.blue { background: var(--partner-soft) !important; border-color: var(--partner-border) !important; color: var(--partner-text) !important; }
-    .contact-arrow { color: var(--text-muted); font-family: var(--font-mono); font-size: 14px; }
-    .contact-label { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; color: var(--text-muted); display: block; margin-bottom: 3px; }
-    .contact-value { font-size: 14px; font-weight: 700; color: var(--text-primary); overflow-wrap: anywhere; }
+    .perk-chip > div {
+      min-width: 0;
+      flex: 1;
+    }
 
-    /* YT, Niezbędnik PC i Konfigurator */
-    .yt-hero-card { background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); padding: 24px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; box-shadow: var(--shadow-card); }
-    @media (min-width: 820px) { .yt-hero-card { grid-template-columns: 1.2fr 0.8fr; padding: 28px; } }
-    .yt-channel-box { background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
-    .yt-channel-handle { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; color: var(--accent); }
-    .yt-videos-grid, .tools-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-    @media (min-width: 640px) { .yt-videos-grid, .tools-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (min-width: 960px) { .yt-videos-grid, .tools-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .perk-icon {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--accent);
+      margin-top: 6px;
+      flex-shrink: 0;
+    }
 
-    .tools-toolbar { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
-    @media (min-width: 860px) { .tools-toolbar { flex-direction: row; align-items: center; justify-content: space-between; } }
-    .tools-filters { display: flex; flex-wrap: wrap; gap: 7px; }
-    .tool-filter-btn { background: var(--bg-card); border: 1px solid var(--border-strong); color: var(--text-secondary); border-radius: 9px; padding: 8px 12px; font-family: var(--font-sans); font-size: 12.5px; font-weight: 700; cursor: pointer; transition: all 0.2s ease; }
-    .tool-filter-btn:hover { color: var(--text-primary); border-color: var(--accent-secondary); }
-    .tool-filter-btn.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
-    .tools-search-box { width: 100%; max-width: 310px; }
-    .tool-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; box-shadow: var(--shadow-card); }
-    .tool-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-    .tool-badge { font-family: var(--font-mono); font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--accent-secondary-text); background: var(--accent-secondary-soft); border: 1px solid var(--accent-secondary-border); padding: 3px 8px; border-radius: 6px; }
-    .tool-free-tag { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; color: var(--text-muted); }
-    .tool-card h3 { font-size: 17px; font-weight: 800; color: var(--text-primary); margin-bottom: 7px; }
-    .tool-card p { font-size: 13.5px; color: var(--text-secondary); margin-bottom: 10px; }
-    .tool-use-note { font-size: 12.5px; color: var(--text-body); background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; }
-    .tool-download-btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; padding: 10px 14px; border-radius: 10px; background: var(--bg-elevated); border: 1px solid var(--border-strong); color: var(--text-primary); font-size: 13px; font-weight: 700; text-decoration: none; transition: all 0.2s ease; }
-    .tool-download-btn:hover { background: var(--accent); border-color: var(--accent); color: #ffffff; }
-    .tools-empty { grid-column: 1 / -1; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 28px; text-align: center; color: var(--text-secondary); }
-    .tools-legal-note { margin-top: 20px; font-size: 12.5px; color: var(--text-muted); background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
-    .soon-panel { background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); padding: 32px 24px; text-align: center; max-width: 720px; margin: 10px auto; box-shadow: var(--shadow-card); }
-    .soon-panel h2 { font-size: 26px; font-weight: 800; margin: 10px 0; color: var(--text-primary); }
-    .soon-panel p { color: var(--text-secondary); font-size: 15px; margin-bottom: 22px; }
-    .soon-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    .perk-chip:nth-child(even) .perk-icon {
+      background: var(--accent-secondary);
+    }
 
-    .partner-coop-box { background: var(--coop-bg); border: 1px solid var(--partner-border); border-radius: var(--radius-lg); padding: 24px; display: flex; flex-direction: column; gap: 16px; margin-top: 22px; box-shadow: var(--shadow-card); }
-    @media (min-width: 768px) { .partner-coop-box { flex-direction: row; align-items: center; justify-content: space-between; padding: 28px; } }
-    .partner-coop-box h3 { font-size: 19px; font-weight: 800; margin-bottom: 6px; color: var(--text-primary); }
-    .partner-coop-box p { font-size: 14px; color: var(--text-secondary); max-width: 640px; }
+    .perk-icon.blue {
+      background: var(--partner-accent) !important;
+    }
 
-    .legal-doc { max-width: 860px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 28px; color: var(--text-body); font-size: 14.5px; line-height: 1.65; box-shadow: var(--shadow-card); }
-    .legal-section { padding-top: 20px; margin-top: 20px; border-top: 1px solid var(--border); }
-    .legal-section:first-of-type { padding-top: 0; margin-top: 0; border-top: none; }
-    .legal-section-title { display: flex; align-items: center; gap: 10px; font-size: 17.5px; font-weight: 800; color: var(--text-primary); margin-bottom: 12px; }
-    .legal-sec-badge { font-family: var(--font-mono); font-size: 12px; color: var(--accent-secondary-text); background: var(--accent-secondary-soft); border: 1px solid var(--accent-secondary-border); padding: 3px 9px; border-radius: 7px; }
-    .legal-ol, .legal-ul { padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+    .perk-chip strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.3;
+      margin-bottom: 2px;
+    }
+
+    .perk-chip span {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: block;
+      line-height: 1.35;
+    }
+
+    /* Promo Banner */
+    .promo-banner {
+      background: var(--promo-bg);
+      border: 1px solid var(--accent-secondary-border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 4px auto 0;
+      width: 100%;
+      max-width: 1072px;
+      min-width: 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+    }
+
+    @media (min-width: 640px) {
+      .promo-banner {
+        padding: 14px 18px;
+      }
+    }
+
+    .promo-banner > div:first-child {
+      min-width: 0;
+      flex: 1 1 240px;
+    }
+
+    .promo-title {
+      display: block;
+      color: var(--accent-secondary-text);
+      font-size: 0.92rem;
+      letter-spacing: 0.4px;
+    }
+
+    .promo-text {
+      margin: 4px 0 0 0;
+      font-size: 0.9rem;
+      color: var(--text-body);
+    }
+
+    .promo-text strong {
+      color: var(--text-primary);
+    }
+
+    .promo-text .promo-percent {
+      color: var(--accent);
+    }
+
+    .promo-date-badge {
+      background: var(--promo-pill-bg);
+      border: 1px solid var(--accent-secondary-border);
+      color: var(--accent-secondary-text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+
+    /* Section Base */
+    section {
+      padding: 34px 0;
+      min-width: 0;
+    }
+
+    @media (min-width: 768px) {
+      section {
+        padding: 46px 0;
+      }
+    }
+
+    .section-header {
+      margin-bottom: 20px;
+      min-width: 0;
+    }
+
+    .section-header h2 {
+      font-size: clamp(22px, 5vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+    }
+
+    .section-header p {
+      color: var(--text-secondary);
+      font-size: 14px;
+      max-width: 740px;
+    }
+
+    @media (min-width: 640px) {
+      .section-header p {
+        font-size: 15px;
+      }
+    }
+
+    .section-header strong {
+      color: var(--text-primary);
+    }
+
+    /* Category Tabs */
+    .bn-tabs-wrapper {
+      display: flex;
+      justify-content: center;
+      margin: 22px 0 20px;
+      width: 100%;
+    }
+
+    .bn-tabs {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      border-bottom: 2px solid var(--border);
+      padding: 0 8px;
+    }
+
+    @media (min-width: 480px) {
+      .bn-tabs {
+        gap: 40px;
+      }
+    }
+
+    .bn-tab {
+      background: transparent;
+      border: none;
+      padding: 8px 0 0;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 700;
+      transition: color 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .bn-tab:hover {
+      color: var(--text-primary);
+    }
+
+    .bn-tab.active {
+      color: var(--accent);
+    }
+
+    .bn-tab-label {
+      position: relative;
+      display: inline-block;
+      padding-bottom: 10px;
+      white-space: nowrap;
+    }
+
+    .bn-tab-label::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -2px;
+      width: 100%;
+      height: 3px;
+      background: var(--accent);
+      border-radius: 999px;
+      transform: scaleX(0);
+      transition: transform 0.25s ease;
+    }
+
+    .bn-tab.active .bn-tab-label::after {
+      transform: scaleX(1);
+    }
+
+    .category-notice {
+      display: none;
+      max-width: 760px;
+      margin: 0 auto 20px;
+      background: var(--accent-secondary-soft);
+      border: 1px solid var(--accent-secondary-border);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      font-size: 13px;
+      color: var(--text-body);
+      text-align: center;
+    }
+
+    .category-notice.visible {
+      display: block;
+    }
+
+    .category-notice strong {
+      color: var(--accent-secondary-text);
+    }
+
+    /* Service Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+
+    @media (min-width: 740px) {
+      .cards-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .service-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      box-shadow: var(--shadow-card);
+      transition: all 0.2s ease;
+    }
+
+    .service-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-secondary);
+      transform: translateY(-2px);
+    }
+
+    .service-card.selected {
+      border: 2px solid var(--accent);
+      background: var(--selected-card-bg);
+      box-shadow: 0 12px 28px rgba(220, 38, 38, 0.12);
+    }
+
+    .card-badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--accent-secondary-text);
+      background: var(--accent-secondary-soft);
+      border: 1px solid var(--accent-secondary-border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      margin-bottom: 12px;
+    }
+
+    .service-card.selected .card-badge {
+      color: var(--accent-badge-text);
+      border-color: var(--accent-soft-border);
+      background: var(--accent-soft);
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+    }
+
+    .card-price-row {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .price-final {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .price-old {
+      font-size: 14px;
+      color: var(--text-muted);
+      text-decoration: line-through;
+    }
+
+    .price-unit {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .discount-pill {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--accent-secondary-text);
+      background: var(--accent-secondary-soft);
+      border: 1px solid var(--accent-secondary-border);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .card-desc {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .card-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .card-features li {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 13px;
+      color: var(--text-body);
+    }
+
+    .card-features li::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 1.5px;
+      background: var(--accent-secondary);
+      margin-top: 6px;
+      flex-shrink: 0;
+    }
+
+    .card-select-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      transition: all 0.2s ease;
+    }
+
+    .service-card.selected .card-select-btn {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Calculator Summary & Online Order / Message Builder */
+    .summary-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 22px;
+      width: 100%;
+      box-shadow: var(--shadow-card);
+    }
+
+    @media (min-width: 880px) {
+      .summary-panel {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+        padding: 28px;
+        gap: 28px;
+      }
+    }
+
+    .summary-panel > div {
+      min-width: 0;
+    }
+
+    .form-group {
+      margin-bottom: 13px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 11px;
+    }
+
+    @media (min-width: 520px) {
+      .form-row-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .form-label {
+      display: block;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px 13px;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      outline: none;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .form-textarea {
+      min-height: 68px;
+      resize: vertical;
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--accent-secondary);
+      background: var(--bg-card);
+    }
+
+    .addon-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      background: var(--accent-secondary-soft);
+      border: 1px solid var(--accent-secondary-border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text-primary);
+      line-height: 1.4;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .addon-toggle.hidden {
+      display: none !important;
+    }
+
+    .addon-toggle > span {
+      flex: 1;
+    }
+
+    .addon-toggle:hover {
+      border-color: var(--accent-secondary);
+      background: var(--accent-secondary-soft-hover);
+    }
+
+    .addon-toggle input {
+      accent-color: var(--accent);
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .packing-status-pill {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .packing-status-pill.visible {
+      display: flex;
+    }
+
+    .packing-status-pill.confirmed {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid var(--success-border);
+    }
+
+    .packing-status-pill.pending {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+      border: 1px solid var(--warning-border);
+    }
+
+    .packing-reopen-btn {
+      background: transparent;
+      border: 1px solid currentColor;
+      color: inherit;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .price-breakdown {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+
+    .breakdown-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 7px;
+    }
+
+    .breakdown-line > strong,
+    .breakdown-line > span:last-child {
+      text-align: right;
+      color: var(--text-primary);
+    }
+
+    .breakdown-line.discount {
+      color: var(--accent-secondary-text);
+      font-weight: 700;
+    }
+
+    .breakdown-line.discount > span:last-child {
+      color: var(--accent-secondary-text);
+      white-space: nowrap;
+    }
+
+    .breakdown-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 11px;
+      margin-top: 8px;
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--text-primary);
+    }
+
+    .breakdown-total span:last-child {
+      color: var(--accent);
+      font-size: 23px;
+      white-space: nowrap;
+    }
+
+    /* Checkout vs Quick Message Mode Switcher */
+    .checkout-mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 16px;
+    }
+
+    .checkout-mode-btn {
+      background: transparent;
+      border: none;
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .checkout-mode-btn.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    .checkout-pane {
+      display: none;
+    }
+
+    .checkout-pane.active {
+      display: block;
+    }
+
+    /* Legal Checkboxes */
+    .legal-checkboxes {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin: 12px 0 14px;
+      padding: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .legal-check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-body);
+      cursor: pointer;
+    }
+
+    .legal-check-item input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .legal-check-item a {
+      color: var(--accent-secondary-text);
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    .form-error-msg {
+      display: none;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-soft-border);
+      color: var(--accent-badge-text);
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .form-error-msg.visible {
+      display: block;
+    }
+
+    /* Order Confirmation & Payment Box */
+    .order-result-box {
+      display: none;
+      background: var(--bg-input);
+      border: 1px solid var(--success-border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 4px;
+    }
+
+    .order-result-box.visible {
+      display: block;
+    }
+
+    .order-result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .order-id-badge {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid var(--success-border);
+      padding: 4px 9px;
+      border-radius: 6px;
+    }
+
+    .payment-details-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 13px;
+      margin: 10px 0 12px;
+      font-size: 13px;
+    }
+
+    .payment-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .payment-row:last-child {
+      border-bottom: none;
+    }
+
+    .payment-row code {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+
+    .mini-copy-btn {
+      background: var(--accent-secondary-soft);
+      border: 1px solid var(--accent-secondary-border);
+      color: var(--accent-secondary-text);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .message-box {
+      width: 100%;
+      min-height: 165px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 12px;
+      color: var(--text-body);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.5;
+      resize: vertical;
+      margin-bottom: 12px;
+    }
+
+    .summary-actions {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 9px;
+    }
+
+    @media (min-width: 480px) {
+      .summary-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .summary-actions .btn-full {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .summary-actions .btn-primary,
+    .summary-actions .btn-secondary {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 13.5px;
+    }
+
+    /* Info Hub Carousel 3-in-1 */
+    .info-hub-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      max-width: 680px;
+      margin: 0 auto 28px;
+      padding: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .info-arrow-btn {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .info-arrow-btn:hover {
+      border-color: var(--accent-secondary);
+      background: var(--accent-secondary-soft);
+      color: var(--accent-secondary-text);
+    }
+
+    .info-hub-pills {
+      display: flex;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .info-pill-btn {
+      flex: 1;
+      padding: 10px 6px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: all 0.2s ease;
+    }
+
+    .info-pill-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .info-pill-btn.active {
+      background: var(--accent-secondary-soft);
+      border-color: var(--accent-secondary-border);
+      color: var(--accent-secondary-text);
+    }
+
+    .info-slide {
+      display: none;
+      animation: fadeView 0.25s ease;
+    }
+
+    .info-slide.active {
+      display: block;
+    }
+
+    .materials-grid,
+    .steps-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    @media (min-width: 580px) {
+      .materials-grid,
+      .steps-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 960px) {
+      .materials-grid,
+      .steps-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .shipping-grid-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .material-card,
+    .step-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .material-tag,
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent-secondary-text);
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 7px;
+      display: block;
+    }
+
+    .step-num {
+      color: var(--accent);
+    }
+
+    .material-tag.blue {
+      color: var(--partner-text);
+    }
+
+    .material-card h3,
+    .step-card h3 {
+      font-size: 16.5px;
+      font-weight: 800;
+      margin-bottom: 7px;
+      color: var(--text-primary);
+    }
+
+    .material-card p,
+    .step-card p {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    /* YouTube, Niezbędnik PC & Konfigurator */
+    .yt-hero-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    @media (min-width: 820px) {
+      .yt-hero-card {
+        grid-template-columns: 1.2fr 0.8fr;
+        padding: 28px;
+      }
+    }
+
+    .yt-channel-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .yt-channel-handle {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .yt-videos-grid,
+    .tools-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .yt-videos-grid,
+      .tools-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 960px) {
+      .yt-videos-grid,
+      .tools-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .tools-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (min-width: 860px) {
+      .tools-toolbar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .tools-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .tool-filter-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tool-filter-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--accent-secondary);
+    }
+
+    .tool-filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .tools-search-box {
+      width: 100%;
+      max-width: 310px;
+    }
+
+    .tool-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .tool-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .tool-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--accent-secondary-text);
+      background: var(--accent-secondary-soft);
+      border: 1px solid var(--accent-secondary-border);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .tool-free-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .tool-card h3 {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 7px;
+    }
+
+    .tool-card p {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .tool-use-note {
+      font-size: 12.5px;
+      color: var(--text-body);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+    }
+
+    .tool-download-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .tool-download-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .tools-empty {
+      grid-column: 1 / -1;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      text-align: center;
+      color: var(--text-secondary);
+    }
+
+    .tools-legal-note {
+      margin-top: 20px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .soon-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 32px 24px;
+      text-align: center;
+      max-width: 740px;
+      margin: 10px auto;
+      box-shadow: var(--shadow-card);
+    }
+
+    .soon-panel h2 {
+      font-size: 26px;
+      font-weight: 800;
+      margin: 10px 0;
+      color: var(--text-primary);
+    }
+
+    .soon-panel p {
+      color: var(--text-secondary);
+      font-size: 15px;
+      margin-bottom: 22px;
+    }
+
+    .soon-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    /* Mandatory Scroll-to-Bottom Modal for Paczkomat (Desktop + Mobile Banger) */
+    .packing-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(10, 15, 28, 0.84);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .packing-modal-backdrop {
+        padding: 18px;
+      }
+    }
+
+    .packing-modal-backdrop.open {
+      display: flex;
+    }
+
+    .packing-modal-dialog {
+      width: 100%;
+      max-width: 780px;
+      max-height: 90vh;
+      max-height: min(92dvh, 780px);
+      background: var(--bg-card);
+      border: 2px solid var(--accent);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.58);
+      animation: fadeView 0.2s ease;
+    }
+
+    .packing-modal-head {
+      padding: 14px 16px 13px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 640px) {
+      .packing-modal-head {
+        padding: 18px 22px 15px;
+      }
+    }
+
+    .packing-head-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .packing-head-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent-badge-text);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-soft-border);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .packing-pct-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-secondary-text);
+      background: var(--accent-secondary-soft);
+      border: 1px solid var(--accent-secondary-border);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .packing-pct-pill.done {
+      color: var(--success-text);
+      background: var(--success-bg);
+      border-color: var(--success-border);
+    }
+
+    .packing-modal-head h3 {
+      font-size: clamp(16px, 4vw, 19px);
+      font-weight: 800;
+      line-height: 1.28;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .packing-modal-head p {
+      font-size: 12.8px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .packing-progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--border-strong);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .packing-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent) 0%, var(--accent-secondary) 100%);
+      transition: width 0.12s ease-out;
+    }
+
+    .packing-modal-scroll {
+      padding: 14px 16px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      flex: 1 1 auto;
+    }
+
+    @media (min-width: 640px) {
+      .packing-modal-scroll {
+        padding: 18px 22px;
+      }
+    }
+
+    .packing-scroll-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .packing-step-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-left: 3px solid var(--accent-secondary);
+      border-radius: 12px;
+      padding: 13px 14px;
+    }
+
+    .packing-step-item.critical {
+      border-left-color: var(--accent);
+    }
+
+    @media (min-width: 640px) {
+      .packing-step-item {
+        padding: 15px 17px;
+      }
+    }
+
+    .packing-step-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent-secondary-text);
+      margin-bottom: 4px;
+    }
+
+    .packing-step-item.critical .packing-step-tag {
+      color: var(--accent-badge-text);
+    }
+
+    .packing-step-item h4 {
+      font-size: 14.5px;
+      font-weight: 800;
+      line-height: 1.32;
+      color: var(--text-primary);
+      margin-bottom: 5px;
+    }
+
+    @media (min-width: 640px) {
+      .packing-step-item h4 {
+        font-size: 15.5px;
+      }
+    }
+
+    .packing-step-item p {
+      font-size: 13px;
+      color: var(--text-body);
+      line-height: 1.55;
+    }
+
+    @media (min-width: 640px) {
+      .packing-step-item p {
+        font-size: 13.5px;
+      }
+    }
+
+    .packing-modal-foot {
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      background: var(--bg-elevated);
+      border-top: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 640px) {
+      .packing-modal-foot {
+        padding: 14px 22px;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+      }
+    }
+
+    .packing-lock-hint {
+      font-size: 12.2px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--warning-text);
+      text-align: center;
+    }
+
+    @media (min-width: 640px) {
+      .packing-lock-hint {
+        text-align: left;
+      }
+    }
+
+    .packing-lock-hint.unlocked {
+      color: var(--success-text);
+    }
+
+    .packing-modal-foot .btn-primary {
+      width: 100%;
+      min-height: 46px;
+      padding: 12px 18px;
+      font-size: 13.5px;
+    }
+
+    @media (min-width: 640px) {
+      .packing-modal-foot .btn-primary {
+        width: auto;
+        flex-shrink: 0;
+      }
+    }
+
+    /* FAQ */
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 820px;
+    }
+
+    .faq-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .faq-item summary {
+      font-weight: 700;
+      font-size: 14.5px;
+      color: var(--text-primary);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-item summary::after {
+      content: "+";
+      color: var(--accent-secondary-text);
+      font-family: var(--font-mono);
+      font-size: 18px;
+    }
+
+    .faq-item[open] summary::after {
+      content: "−";
+      color: var(--accent);
+    }
+
+    .faq-item p {
+      margin-top: 10px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    /* Contact Grid */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    @media (min-width: 580px) {
+      .contact-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 960px) {
+      .contact-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .contact-grid.contact-grid-5 {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+    }
+
+    .contact-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      text-decoration: none;
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+      transition: all 0.2s ease;
+    }
+
+    .contact-card:hover {
+      border-color: var(--accent-secondary);
+      transform: translateY(-2px);
+    }
+
+    .contact-card.partner-theme:hover {
+      border-color: var(--partner-accent);
+    }
+
+    .contact-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .contact-icon-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-soft-border);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .contact-card:nth-child(even) .contact-icon-box {
+      background: var(--accent-secondary-soft);
+      border-color: var(--accent-secondary-border);
+      color: var(--accent-secondary-text);
+    }
+
+    .contact-icon-box.blue {
+      background: var(--partner-soft) !important;
+      border-color: var(--partner-border) !important;
+      color: var(--partner-text) !important;
+    }
+
+    .contact-arrow {
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 14px;
+    }
+
+    .contact-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .contact-value {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      overflow-wrap: anywhere;
+    }
+
+    /* Partner Cooperation Banner */
+    .partner-coop-box {
+      background: var(--coop-bg);
+      border: 1px solid var(--partner-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    @media (min-width: 768px) {
+      .partner-coop-box {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 28px;
+      }
+    }
+
+    .partner-coop-box h3 {
+      font-size: 19px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--text-primary);
+    }
+
+    .partner-coop-box p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      max-width: 640px;
+    }
+
+    /* Legal Documents (Regulamin & RODO) */
+    .legal-doc {
+      max-width: 860px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 18px;
+      color: var(--text-body);
+      font-size: 14.5px;
+      line-height: 1.68;
+      box-shadow: var(--shadow-card);
+    }
+
+    @media (min-width: 640px) {
+      .legal-doc {
+        padding: 34px 40px;
+        font-size: 15px;
+      }
+    }
+
+    .legal-doc-header {
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .legal-doc-subtitle {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+
+    .legal-section {
+      padding-top: 24px;
+      margin-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    .legal-section:first-of-type {
+      padding-top: 0;
+      margin-top: 0;
+      border-top: none;
+    }
+
+    .legal-section-title {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.35;
+      margin-bottom: 14px;
+    }
+
+    .legal-sec-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-secondary-text);
+      background: var(--accent-secondary-soft);
+      border: 1px solid var(--accent-secondary-border);
+      padding: 3px 9px;
+      border-radius: 7px;
+      flex-shrink: 0;
+    }
+
+    .legal-lead {
+      margin-bottom: 10px;
+      color: var(--text-body);
+    }
+
+    .legal-ol {
+      list-style: none;
+      counter-reset: legal-counter;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .legal-ol > li {
+      counter-increment: legal-counter;
+      position: relative;
+      padding-left: 30px;
+    }
+
+    .legal-ol > li::before {
+      content: counter(legal-counter) ".";
+      position: absolute;
+      left: 0;
+      top: 1px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-secondary-text);
+    }
+
+    .legal-ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+      padding-left: 4px;
+    }
+
+    .legal-ul > li {
+      position: relative;
+      padding-left: 18px;
+    }
+
+    .legal-ul > li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 6px;
+      height: 6px;
+      border-radius: 1.5px;
+      background: var(--accent);
+    }
+
+    .legal-doc strong {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .legal-doc a {
+      color: var(--accent-secondary-text);
+      font-weight: 600;
+      text-decoration: none;
+      border-bottom: 1px solid var(--accent-secondary-border);
+    }
+
+    .legal-doc a:hover {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
 
     /* Footer */
-    .bn-footer { background: var(--bg-footer); border-top: 1px solid var(--border); margin-top: 28px; color: var(--text-secondary); font-size: 13px; }
-    .bn-footer-top { max-width: 1120px; margin: 0 auto; padding: 22px 24px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 32px; align-items: center; }
-    @media (min-width: 820px) { .bn-footer-top { grid-template-columns: 1.2fr 1fr; } }
-    .bn-accent { color: var(--accent); }
-    .bn-footer-line { display: flex; flex-wrap: wrap; gap: 6px 18px; }
-    @media (min-width: 820px) { .bn-footer-contact { text-align: right; } .bn-footer-line { justify-content: flex-end; } }
-    .bn-footer a { color: var(--text-primary); font-weight: 600; text-decoration: none; }
-    .bn-footer a:hover { color: var(--accent); }
-    .bn-footer a.bn-partner-link { color: var(--partner-text); }
-    .bn-footer-bottom { max-width: 1120px; margin: 0 auto; padding: 12px 24px 24px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 12px; font-size: 12px; color: var(--text-muted); }
+    .bn-footer {
+      background: var(--bg-footer);
+      border-top: 1px solid var(--border);
+      margin-top: 28px;
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+
+    .bn-footer-top {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 22px 24px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px 32px;
+      align-items: center;
+    }
+
+    @media (min-width: 820px) {
+      .bn-footer-top {
+        grid-template-columns: 1.2fr 1fr;
+      }
+    }
+
+    .bn-accent {
+      color: var(--accent);
+    }
+
+    .bn-footer-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 18px;
+    }
+
+    @media (min-width: 820px) {
+      .bn-footer-contact {
+        text-align: right;
+      }
+      .bn-footer-line {
+        justify-content: flex-end;
+      }
+    }
+
+    .bn-footer a {
+      color: var(--text-primary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .bn-footer a:hover {
+      color: var(--accent);
+    }
+
+    .bn-footer a.bn-partner-link {
+      color: var(--partner-text);
+    }
+
+    .bn-footer-bottom {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 24px 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
   </style>
 </head>
 <body>
+
   <!-- HEADER -->
   <header class="site-header">
     <div class="container header-inner">
@@ -521,9 +2727,9 @@
       </div>
 
       <nav class="nav-links" aria-label="Nawigacja sekcji" id="serviceSectionNav">
-        <a href="#kalkulator" data-switch-view="service" data-service-subtab="service-main">Cennik</a>
+        <a href="#kalkulator" data-switch-view="service" data-service-subtab="service-main">Cennik &amp; Zamów</a>
+        <a href="#wysylka" data-switch-view="service" data-service-subtab="service-main">Wysyłka</a>
         <a href="#materialy" data-switch-view="service" data-service-subtab="service-main">Materiały</a>
-        <a href="#proces" data-switch-view="service" data-service-subtab="service-main">Proces</a>
         <a href="#kontakt" data-switch-view="service" data-service-subtab="service-main">Kontakt</a>
       </nav>
 
@@ -538,7 +2744,7 @@
           <span class="theme-toggle-label" id="themeToggleLabel">Ciemny</span>
         </button>
 
-        <a href="#kalkulator" class="btn-primary desktop-only-cta" data-switch-view="service" data-service-subtab="service-main">Oblicz wycenę</a>
+        <a href="#kalkulator" class="btn-primary desktop-only-cta" data-switch-view="service" data-service-subtab="service-main">Zamów serwis</a>
         <button type="button" class="menu-toggle" id="menuToggle" aria-label="Otwórz menu" aria-expanded="false">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
             <line x1="3" y1="7" x2="21" y2="7"></line>
@@ -551,22 +2757,25 @@
 
     <div class="mobile-menu" id="mobileMenu">
       <button type="button" data-switch-view="service" data-service-subtab="service-main">Strona główna — Serwis BRAND NEW</button>
-      <a href="#kalkulator" data-switch-view="service" data-service-subtab="service-main">Cennik i kalkulator rabatów</a>
+      <a href="#kalkulator" data-switch-view="service" data-service-subtab="service-main">Cennik, zamówienie i płatność online</a>
+      <a href="#wysylka" data-switch-view="service" data-service-subtab="service-main">Jak zapakować paczkę (Wysyłka)</a>
       <button type="button" data-switch-view="service" data-service-subtab="service-youtube">YouTube (@Ku7lqa)</button>
-      <button type="button" data-switch-view="service" data-service-subtab="service-apps">Niezbędnik PC (Programy diagnostyczne)</button>
+      <button type="button" data-switch-view="service" data-service-subtab="service-apps">Niezbędnik PC (12 programów diagnostycznych)</button>
       <button type="button" data-switch-view="service" data-service-subtab="service-configurator">Konfigurator PC (Już niedługo)</button>
       <button type="button" class="partner-mobile-link" data-switch-view="partner">Partner lokalny — Perfect-Phone GSM</button>
       <button type="button" id="mobileThemeToggleBtn">Zmień motyw: Tryb ciemny / jasny</button>
     </div>
   </header>
 
-  <!-- VIEW 1: SERWIS BRAND NEW -->
+  <!-- ======================================================================= -->
+  <!-- VIEW 1: SERWIS BRAND NEW                                                -->
+  <!-- ======================================================================= -->
   <div id="view-service" class="page-view active">
     <div class="container service-subbar-wrap">
       <nav class="service-subbar" role="tablist" aria-label="Podsekcje Serwisu BRAND NEW">
         <button type="button" class="service-subtab active" data-subtab="service-main" role="tab" aria-selected="true">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-          Serwis &amp; Wycena
+          Serwis &amp; Zamówienie
         </button>
         <button type="button" class="service-subtab" data-subtab="service-youtube" role="tab" aria-selected="false">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>
@@ -583,26 +2792,26 @@
       </nav>
     </div>
 
-    <!-- PODWIDOK 1A: SERWIS & KALKULATOR -->
+    <!-- PODWIDOK 1A: SERWIS, KALKULATOR I ZAMÓWIENIE ONLINE -->
     <div id="subview-service-main" class="service-subview active">
       <main>
         <section class="hero">
           <div class="container">
-            <div class="hero-eyebrow"><span class="hero-dot"></span>MYŚLENICE ODBIÓR 0 ZŁ • WYSYŁKA CAŁA PL</div>
+            <div class="hero-eyebrow"><span class="hero-dot"></span>MYŚLENICE ODBIÓR 0 ZŁ • WYSYŁKA CAŁA PL • PŁATNOŚCI ONLINE</div>
             <h1>Żeby Twój sprzęt znów poczuł się jak <span class="brand-word">BRAND</span> <span class="new-word">NEW</span>.</h1>
             <p class="hero-subline">Profesjonalny serwis układów chłodzenia Laptopów, GPU, PC i Handheldów PC.</p>
             <p class="hero-desc">
               Koniec z przegrzewaniem, wyciem wentylatorów i spadkami FPS. Zamiast fabrycznych kompromisów aplikujemy zmiennofazowy <strong>Thermal Grizzly PhaseSheet PTM (PTM7950)</strong>, kit <strong>Putty Basic</strong> oraz pastę <strong>Arctic MX-7</strong> — zawsze z raportem temperatur PRZED i PO.
             </p>
             <div class="hero-cta-row">
-              <a href="#kalkulator" class="btn-primary">Oblicz cenę po rabacie -15% do -25%</a>
-              <button type="button" class="btn-secondary" data-service-subtab="service-apps">Pobierz programy diagnostyczne (CPU-Z / HWiNFO)</button>
+              <a href="#kalkulator" class="btn-primary">Oblicz cenę i zamów online (-15% do -25%)</a>
+              <button type="button" class="btn-secondary" data-service-subtab="service-apps">Pobierz programy diagnostyczne (HWiNFO / CPU-Z)</button>
             </div>
             <div class="perks-strip">
               <div class="perk-chip"><span class="perk-icon"></span><div><strong>Diagnoza i wycena 0 zł</strong><span>Pomiar temperatur przed pracą bez zobowiązań</span></div></div>
               <div class="perk-chip"><span class="perk-icon"></span><div><strong>Myślenice: odbiór 0 zł</strong><span>Darmowy odbiór i zwrot sprzętu spod drzwi</span></div></div>
               <div class="perk-chip"><span class="perk-icon"></span><div><strong>Raport PRZED i PO</strong><span>Zrzuty HWiNFO64 / FurMark + zdjęcia wnętrza</span></div></div>
-              <div class="perk-chip"><span class="perk-icon"></span><div><strong>Zabezpieczenie ESD</strong><span>Bezpieczny transport lokalny oraz Paczkomat InPost</span></div></div>
+              <div class="perk-chip"><span class="perk-icon"></span><div><strong>Szybka rezerwacja i płatność</strong><span>Zamówienie przez stronę z automatycznym potwierdzeniem</span></div></div>
             </div>
           </div>
         </section>
@@ -612,18 +2821,19 @@
             <div>
               <strong class="promo-title">PROMOCJA NA START • RABATY OD -15% DO -25% NA WSZYSTKIE PAKIETY</strong>
               <p class="promo-text">
-                Przez pierwsze 2 miesiące od otwarcia wszystkie usługi serwisowe objęte są automatycznym rabatem w kalkulatorze: <strong class="promo-percent">-15%</strong> (do 150 zł), <strong class="promo-percent">-20%</strong> (151–260 zł) oraz <strong class="promo-percent">-25%</strong> (powyżej 260 zł oraz przy wyborze pada grafenowego <strong>Thermal Grizzly KryoSheet</strong> dla GPU/Handheldów).
+                Przez pierwsze 2 miesiące od otwarcia wszystkie usługi serwisowe objęte są automatycznym rabatem w kalkulatorze: <strong class="promo-percent">-15%</strong> (do 150 zł), <strong class="promo-percent">-20%</strong> (151–260 zł) oraz <strong class="promo-percent">-25%</strong> (powyżej 260 zł oraz przy wyborze pada grafenowego <strong>Thermal Grizzly KryoSheet</strong> dla GPU i Handheldów PC).
               </p>
             </div>
             <div class="promo-date-badge">Obowiązuje: <span id="promo-dates">24.11.2026 – 24.01.2027</span></div>
           </div>
         </div>
 
+        <!-- KALKULATOR + FORMULARZ ZAMÓWIENIA ONLINE + SZYBKA WIADOMOŚĆ -->
         <section id="kalkulator">
           <div class="container">
             <div class="section-header">
-              <h2>Wybierz sprzęt i sprawdź cenę po rabacie</h2>
-              <p>Przełącz kategorię sprzętu poniżej. Kalkulator automatycznie przelicza zniżkę na start (<strong>-15%</strong> do 150 zł, <strong>-20%</strong> w przedziale 151–260 zł, <strong>-25%</strong> powyżej 260 zł) oraz generuje gotową wiadomość do wysłania jednym kliknięciem.</p>
+              <h2>Wybierz sprzęt, oblicz rabat i zamów serwis</h2>
+              <p>Przełącz kategorię sprzętu poniżej — kalkulator automatycznie naliczy rabat na start (<strong>-15%</strong> do 150 zł, <strong>-20%</strong> w przedziale 151–260 zł, <strong>-25%</strong> powyżej 260 zł). Możesz od razu złożyć zamówienie z płatnością online przez stronę lub wygenerować gotową wiadomość na komunikator.</p>
             </div>
 
             <div class="bn-tabs-wrapper">
@@ -640,23 +2850,29 @@
 
             <div class="cards-grid" id="cardsGrid"></div>
 
-            <div class="summary-panel">
+            <div class="summary-panel" id="orderFormBox">
+              <!-- LEWA KOLUMNA: KONFIGURACJA SPRZĘTU I PODSUMOWANIE CENY -->
               <div>
                 <div class="form-group">
-                  <label class="form-label" for="deviceModelInput">Model urządzenia (opcjonalnie)</label>
+                  <label class="form-label" for="deviceModelInput">Model urządzenia *</label>
                   <input type="text" id="deviceModelInput" class="form-input" placeholder="np. Lenovo Legion 5 / RTX 3070 / Steam Deck" />
                 </div>
+
                 <div class="form-group">
                   <label class="form-label" for="logisticsSelect">Sposób przekazania sprzętu</label>
                   <select id="logisticsSelect" class="form-select">
                     <option value="Odbiór i zwrot spod drzwi — Myślenice (0 zł)">Odbiór i zwrot spod drzwi — Myślenice (0 zł)</option>
-                    <option value="Wysyłka Paczkomat InPost — cała Polska">Wysyłka Paczkomat InPost — cała Polska</option>
+                    <option value="Wysyłka Paczkomat InPost — cała Polska">Wysyłka Paczkomat InPost — cała Polska (wymaga płatności z góry)</option>
                   </select>
+                  <div class="packing-status-pill" id="packingStatusPill">
+                    <span id="packingStatusText">Wymagane zapoznanie się z instrukcją pakowania</span>
+                    <button type="button" class="packing-reopen-btn" id="reopenPackingBtn">Otwórz instrukcję</button>
+                  </div>
                 </div>
 
                 <!-- Ukrywany automatycznie w zakładce Laptopy -->
                 <label class="addon-toggle hidden" id="kryoAddonWrapper" for="kryoAddon">
-                  <span>Zamień na <strong>Pakiet Kryo — KryoSheet + Putty</strong> (pad grafenowy na rdzeń, +40 zł do ceny Pro, <strong>-25% na start</strong>)</span>
+                  <span>Zamień na <strong>Pakiet Kryo — KryoSheet + Putty</strong> (pad grafenowy na rdzeń GPU/APU, +40 zł do ceny Pro, <strong>-25% na start</strong>)</span>
                   <input type="checkbox" id="kryoAddon" />
                 </label>
 
@@ -668,53 +2884,201 @@
                 </div>
               </div>
 
+              <!-- PRAWA KOLUMNA: ZAMÓWIENIE ONLINE + PŁATNOŚĆ LUB SZYBKA WIADOMOŚĆ -->
               <div>
-                <label class="form-label" for="generatedMessage">Gotowa wiadomość do wysłania</label>
-                <textarea id="generatedMessage" class="message-box" readonly></textarea>
-                <div class="summary-actions">
-                  <button type="button" class="btn-primary btn-full" id="copyMsgBtn">1. Kopiuj gotową wiadomość</button>
-                  <a href="#" target="_blank" rel="noopener" class="btn-secondary" id="igDirectBtn">Instagram DM</a>
-                  <a href="#" target="_blank" rel="noopener" class="btn-secondary" id="fbDirectBtn">Facebook / Messenger</a>
-                  <a href="#" class="btn-secondary" id="smsDirectBtn">Wyślij SMS</a>
-                  <a href="#" class="btn-secondary" id="mailDirectBtn">Wyślij E-mail</a>
+                <div class="checkout-mode-tabs" role="tablist" aria-label="Tryb zamówienia">
+                  <button type="button" class="checkout-mode-btn active" data-checkout-mode="online">Zamów i opłać online</button>
+                  <button type="button" class="checkout-mode-btn" data-checkout-mode="message">Szybka wiadomość (DM / SMS)</button>
+                </div>
+
+                <!-- PANE 1: ZAMÓWIENIE ONLINE I PŁATNOŚĆ -->
+                <div class="checkout-pane active" id="paneOnlineOrder">
+                  <form id="onlineOrderForm" novalidate>
+                    <div class="form-row-2">
+                      <div class="form-group">
+                        <label class="form-label" for="clientNameInput">Imię i nazwisko / Nick *</label>
+                        <input type="text" id="clientNameInput" class="form-input" placeholder="Jan Kowalski" required />
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label" for="clientPhoneInput">Numer telefonu *</label>
+                        <input type="tel" id="clientPhoneInput" class="form-input" placeholder="np. 600 123 456" required />
+                      </div>
+                    </div>
+
+                    <div class="form-row-2">
+                      <div class="form-group">
+                        <label class="form-label" for="clientEmailInput">Adres e-mail *</label>
+                        <input type="email" id="clientEmailInput" class="form-input" placeholder="twoj@email.pl" required />
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label" for="clientLocationInput" id="clientLocationLabel">Adres / dzielnica w Myślenicach *</label>
+                        <input type="text" id="clientLocationInput" class="form-input" placeholder="np. ul. Słoneczna / Zarabie" required />
+                      </div>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="form-label" for="paymentMethodSelect">Metoda płatności</label>
+                      <select id="paymentMethodSelect" class="form-select">
+                        <option value="Online z góry — BLIK / Karta (Stripe)">Online z góry — BLIK / Karta (Stripe)</option>
+                        <option value="Online z góry — BLIK na telefon / Przelew">Online z góry — BLIK na telefon / Przelew</option>
+                        <option value="Przy odbiorze / po serwisie (Myślenice)">Przy odbiorze / po wykonaniu usługi (tylko Myślenice)</option>
+                      </select>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="form-label" for="clientNotesInput">Objawy / dodatkowe uwagi (opcjonalnie)</label>
+                      <textarea id="clientNotesInput" class="form-textarea" placeholder="np. wysokie temperatury w grach, głośna praca wentylatorów, prośba o undervolting..."></textarea>
+                    </div>
+
+                    <div class="legal-checkboxes">
+                      <label class="legal-check-item" for="acceptRegulaminCheck">
+                        <input type="checkbox" id="acceptRegulaminCheck" required />
+                        <span>
+                          Akceptuję <a href="#regulamin" data-switch-view="regulamin">Regulamin świadczenia usług serwisowych</a> oraz <a href="#rodo" data-switch-view="rodo">Politykę prywatności (RODO)</a> i zamawiam usługę z obowiązkiem zapłaty. *
+                        </span>
+                      </label>
+                      <label class="legal-check-item" for="acceptDistanceCheck">
+                        <input type="checkbox" id="acceptDistanceCheck" required />
+                        <span>
+                          Żądam rozpoczęcia wykonywania usługi przed upływem 14-dniowego terminu odstąpienia od umowy i przyjmuję do wiadomości utratę prawa do odstąpienia po jej pełnym wykonaniu (art. 38 ust. 1 pkt 1 ustawy o prawach konsumenta). *
+                        </span>
+                      </label>
+                    </div>
+
+                    <div class="form-error-msg" id="orderErrorBox"></div>
+
+                    <button type="submit" class="btn-primary" style="width: 100%; padding: 13px 16px; font-size: 14px;" id="submitOrderBtn">
+                      Zamawiam i przechodzę do płatności →
+                    </button>
+                  </form>
+
+                  <!-- POTWIERDZENIE ZAMÓWIENIA I DANE DO PŁATNOŚCI -->
+                  <div class="order-result-box" id="orderResultBox">
+                    <div class="order-result-header">
+                      <strong style="color: var(--text-primary); font-size: 15px;">Zgłoszenie zarejestrowane!</strong>
+                      <span class="order-id-badge" id="resultOrderId">BNP-0000</span>
+                    </div>
+                    <p style="font-size: 13px; color: var(--text-body); line-height: 1.45;" id="resultOrderLead">
+                      Twoje zamówienie zostało zapisane w systemie serwisu BRAND NEW. Poniżej znajdują się dane do dokończenia płatności:
+                    </p>
+
+                    <div class="payment-details-card" id="paymentDetailsCard">
+                      <div class="payment-row">
+                        <span>Kwota do zapłaty:</span>
+                        <strong style="color: var(--accent); font-size: 16px;" id="payAmountDisplay">0 zł</strong>
+                      </div>
+                      <div class="payment-row">
+                        <span>BLIK na telefon:</span>
+                        <span>
+                          <code id="payPhoneCode">+48 730 963 314</code>
+                          <button type="button" class="mini-copy-btn" data-copy-target="payPhoneCode">Kopiuj</button>
+                        </span>
+                      </div>
+                      <div class="payment-row">
+                        <span>Tytuł przelewu / BLIK:</span>
+                        <span>
+                          <code id="payTitleCode">BNP-0000</code>
+                          <button type="button" class="mini-copy-btn" data-copy-target="payTitleCode">Kopiuj</button>
+                        </span>
+                      </div>
+                      <div class="payment-row" id="stripeDirectRow" style="display: none;">
+                        <span>Szybka bramka Stripe:</span>
+                        <a href="#" target="_blank" rel="noopener" class="btn-primary" id="stripeCheckoutBtn" style="padding: 6px 12px; font-size: 12px;">Opłać przez Stripe (BLIK / Karta) ↗</a>
+                      </div>
+                    </div>
+
+                    <div class="summary-actions">
+                      <a href="#" class="btn-secondary" id="confirmSmsBtn">Potwierdź SMS-em</a>
+                      <a href="#" class="btn-secondary" id="confirmMailBtn">Wyślij kopię na E-mail</a>
+                      <button type="button" class="btn-secondary btn-full" id="newOrderResetBtn">Złóż kolejne zamówienie</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- PANE 2: GENERATOR GOTOWEJ WIADOMOŚCI (DM / SMS / E-MAIL) -->
+                <div class="checkout-pane" id="paneQuickMessage">
+                  <label class="form-label" for="generatedMessage">Gotowa wiadomość do wysłania</label>
+                  <textarea id="generatedMessage" class="message-box" readonly></textarea>
+                  <div class="summary-actions">
+                    <button type="button" class="btn-primary btn-full" id="copyMsgBtn">1. Kopiuj gotową wiadomość</button>
+                    <a href="#" target="_blank" rel="noopener" class="btn-secondary" id="igDirectBtn">Instagram DM</a>
+                    <a href="#" target="_blank" rel="noopener" class="btn-secondary" id="fbDirectBtn">Facebook / Messenger</a>
+                    <a href="#" class="btn-secondary" id="smsDirectBtn">Wyślij SMS</a>
+                    <a href="#" class="btn-secondary" id="mailDirectBtn">Wyślij E-mail</a>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- KARUZELA 4-W-1 (WYSYŁKA / MATERIAŁY / REALIZACJA / SOFTWARE) -->
+        <!-- WYDZIELONA SEKCJA: WYSYŁKA PACZKOMAT INPOST (6 ZASAD PAKOWANIA) -->
+        <section id="wysylka">
+          <div class="container">
+            <div class="section-header">
+              <h2>Wysyłka Paczkomat InPost — jak bezpiecznie zapakować paczkę?</h2>
+              <p>
+                Wysyłasz sprzęt z dowolnego miejsca w Polsce? Zastosuj poniższe <strong>6 zasad pakowania</strong>, aby Twój laptop, karta graficzna lub handheld dotarły do Myślenic w idealnym stanie.
+              </p>
+            </div>
+
+            <div class="materials-grid shipping-grid-3">
+              <div class="material-card">
+                <span class="material-tag">01 / PRIORYTET NR 1</span>
+                <h3>Użyj oryginalnego pudełka</h3>
+                <p>Jeśli posiadasz fabryczne pudełko oraz oryginalne pianki lub wytłoczki — zawsze wykorzystaj je w pierwszej kolejności. Nic nie chroni elektroniki w transporcie lepiej niż fabryczne wypełnienie.</p>
+              </div>
+
+              <div class="material-card">
+                <span class="material-tag">02 / KARTY GRAFICZNE (GPU)</span>
+                <h3>Ochrona ESD i zakaz folii na gołe PCB</h3>
+                <p>Włóż kartę w worek antystatyczny ESD lub owiń ją najpierw w czysty papier pakowy / tekturę. Dopiero na zewnątrz użyj folii bąbelkowej — nigdy nie kładź zwykłej folii bąbelkowej bezpośrednio na odsłoniętą elektronikę.</p>
+              </div>
+
+              <div class="material-card">
+                <span class="material-tag">03 / LAPTOPY I ULTRABOOKI</span>
+                <h3>Zabezpieczenie matrycy i obudowy</h3>
+                <p>Między ekran a klawiaturę włóż cienką piankę, arkusz papieru lub ściereczkę z mikrofibry, aby klawisze nie odcisnęły się na matrycy. Owiń zamkniętego laptopa minimum 3–4 warstwami folii bąbelkowej.</p>
+              </div>
+
+              <div class="material-card">
+                <span class="material-tag">04 / HANDHELDY PC</span>
+                <h3>Sztywne etui + ochrona analogów</h3>
+                <p>Steam Deck, ROG Ally, Legion Go czy MSI Claw najlepiej wysyłać w oryginalnym, twardym etui transportowym (zapobiega wciśnięciu gałek analogowych), dodatkowo włożonym w zewnętrzny karton.</p>
+              </div>
+
+              <div class="material-card">
+                <span class="material-tag">05 / KARTON I UBEZPIECZENIE</span>
+                <h3>Zero luzu i ubezpieczenie paczki</h3>
+                <p>Dobierz sztywny, nieuszkodzony karton zewnętrzny. Wypełnij puste przestrzenie zgniecionym papierem lub poduszkami powietrznymi (sprzęt nie może drgnąć przy potrząsaniu) i zaznacz ubezpieczenie przesyłki do jego realnej wartości.</p>
+              </div>
+
+              <div class="material-card">
+                <span class="material-tag">06 / DANE W ŚRODKU PACZKI</span>
+                <h3>Kartka z numerem zamówienia</h3>
+                <p>Włóż do środka kartonu kartkę z numerem zamówienia ze strony (np. <strong>BNP-...</strong>), swoim imieniem oraz numerem telefonu — przyspieszy to identyfikację sprzętu od razu po otwarciu przesyłki.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- KARUZELA 3-W-1: MATERIAŁY / REALIZACJA / SOFTWARE -->
         <section id="info-hub">
-          <span id="wysylka"></span><span id="materialy"></span><span id="proces"></span><span id="software"></span>
+          <span id="materialy"></span><span id="proces"></span><span id="software"></span>
           <div class="container">
             <div class="info-hub-controls" role="region" aria-label="Przełącznik informacji">
               <button type="button" class="info-arrow-btn" id="infoPrevBtn" aria-label="Poprzednia sekcja">&#8592;</button>
               <div class="info-hub-pills" role="tablist">
-                <button type="button" class="info-pill-btn active" data-slide-target="0">Wysyłka</button>
-                <button type="button" class="info-pill-btn" data-slide-target="1">Materiały</button>
-                <button type="button" class="info-pill-btn" data-slide-target="2">Realizacja</button>
-                <button type="button" class="info-pill-btn" data-slide-target="3">Software</button>
+                <button type="button" class="info-pill-btn active" data-slide-target="0">Materiały</button>
+                <button type="button" class="info-pill-btn" data-slide-target="1">Realizacja</button>
+                <button type="button" class="info-pill-btn" data-slide-target="2">Software</button>
               </div>
               <button type="button" class="info-arrow-btn" id="infoNextBtn" aria-label="Następna sekcja">&#8594;</button>
             </div>
 
             <div id="infoSlidesViewport">
-              <!-- SLAJD 1: WYSYŁKA -->
+              <!-- SLAJD 1: MATERIAŁY -->
               <div class="info-slide active" data-slide-index="0">
-                <div class="section-header">
-                  <h2>Jak bezpiecznie zapakować sprzęt do wysyłki?</h2>
-                  <p>Wysyłasz sprzęt Paczkomatem lub kurierem? Zastosuj te <strong>4 proste zasady</strong>, żeby paczka dotarła do Myślenic w jednym kawałku.</p>
-                </div>
-                <div class="materials-grid">
-                  <div class="material-card"><span class="material-tag">01 / KARTY GPU</span><h3>Ochrona ESD i zero luzu</h3><p>Włóż kartę w oryginalne pudełko, worek antystatyczny (ESD) lub różową folię bąbelkową ESD. Jeśli ich nie masz, owiń PCB najpierw w czysty papier pakowy lub tekturę — dopiero na wierzch daj zwykłą folię bąbelkową (nigdy bezpośrednio na elektronikę).</p></div>
-                  <div class="material-card"><span class="material-tag">02 / LAPTOPY I HANDHELDY</span><h3>Ochrona matrycy i analogów</h3><p>Między klawiaturę a ekran laptopa włóż cienką piankę lub mikrofibrę. Handheldy (Steam Deck, ROG Ally, Legion Go) najlepiej wysyłać w oryginalnym, sztywnym etui zabezpieczonym dodatkowym kartonem.</p></div>
-                  <div class="material-card"><span class="material-tag">03 / KARTON I UBEZPIECZENIE</span><h3>Sztywne pudełko zamiast folii</h3><p>Zawsze używaj grubego, nieuszkodzonego kartonu z wypełnieniem i zaklej go solidnie taśmą. Przy nadaniu Paczkomatem lub kurierem zaznacz ubezpieczenie odpowiadające realnej wartości sprzętu.</p></div>
-                  <div class="material-card"><span class="material-tag">04 / ORYGINALNE OPAKOWANIA</span><h3>Jeśli je posiadasz, użyj oryginalnego pudełka</h3><p>Nic nie chroni sprzętu lepiej niż fabryczne pudełko oraz oryginalne wypełnienie. Zawsze traktuj je jako pierwszorzędny wybór, a dopiero w razie ich braku sięgaj po zamienniki.</p></div>
-                </div>
-              </div>
-
-              <!-- SLAJD 2: MATERIAŁY -->
-              <div class="info-slide" data-slide-index="1">
                 <div class="section-header">
                   <h2>Materiały, na których pracujemy</h2>
                   <p>Nie stosujemy tanich, wysychających past OEM. Każdy układ chłodzenia dobieramy pod specyfikę termiczną konkretnego rdzenia i sekcji zasilania.</p>
@@ -723,32 +3087,32 @@
                   <div class="material-card"><span class="material-tag">RDZEŃ CPU / GPU / APU</span><h3>Thermal Grizzly PhaseSheet PTM</h3><p>Materiał zmiennofazowy (klasy PTM7950), który w temperaturze pracy wypełnia mikroskopijne nierówności rdzenia. Brak zjawiska degradacji pump-out i wieloletnia stabilność temperatur.</p></div>
                   <div class="material-card"><span class="material-tag">PAMIĘCI VRAM &amp; SEKCJA VRM</span><h3>Thermal Grizzly Putty Basic</h3><p>Elastyczny kit termoprzewodzący zastępujący klasyczne termopady. Idealnie dopasowuje się do każdej szczeliny bez ryzyka niedociśnięcia radiatora do rdzenia GPU/CPU.</p></div>
                   <div class="material-card"><span class="material-tag">BIUROWE &amp; STANDARD</span><h3>Arctic MX-7</h3><p>Nowoczesna, nieprzewodząca prądu pasta termoprzewodząca o wysokiej wydajności, idealna do laptopów biurowych, ultrabooków oraz chłodniejszych kart graficznych.</p></div>
-                  <div class="material-card"><span class="material-tag">GPU / HANDHELD NA ZAMÓWIENIE</span><h3>Thermal Grizzly KryoSheet</h3><p>Grafenowy pad termoprzewodzący o ekstremalnej przewodności cieplnej, dostępny jako opcja do wydajnych kart graficznych oraz handheldów PC.</p></div>
+                  <div class="material-card"><span class="material-tag">OPCJA GPU &amp; HANDHELD</span><h3>Thermal Grizzly KryoSheet</h3><p>Grafenowy pad termoprzewodzący o ekstremalnej przewodności cieplnej (stosowany wyłącznie w kartach GPU oraz wybranych handheldach PC — niedostępny w laptopach).</p></div>
                 </div>
               </div>
 
-              <!-- SLAJD 3: REALIZACJA -->
-              <div class="info-slide" data-slide-index="2">
+              <!-- SLAJD 2: REALIZACJA -->
+              <div class="info-slide" data-slide-index="1">
                 <div class="section-header">
                   <h2>Jak wygląda realizacja krok po kroku</h2>
                   <p>Prosty i przejrzysty proces — lokalnie na terenie Myślenic oraz wysyłkowo w całej Polsce.</p>
                 </div>
                 <div class="steps-grid">
-                  <div class="step-card"><span class="step-num">01 / KONTAKT</span><h3>Szybka wycena w kalkulatorze</h3><p>Wybierasz pakiet powyżej, kopiujesz gotową wiadomość i wysyłasz ją przez Instagram, Facebooka, E-mail lub SMS.</p></div>
+                  <div class="step-card"><span class="step-num">01 / ZAMÓWIENIE</span><h3>Szybka wycena i płatność online</h3><p>Wybierasz pakiet w kalkulatorze, wypełniasz krótki formularz (lub wysyłasz DM/SMS) i rezerwujesz termin usługi.</p></div>
                   <div class="step-card"><span class="step-num">02 / LOGISTYKA</span><h3>Odbiór 0 zł lub Paczkomat</h3><p>W Myślenicach odbieramy sprzęt spod Twoich drzwi za 0 zł. Z całej Polski wysyłasz urządzenie Paczkomatem InPost.</p></div>
                   <div class="step-card"><span class="step-num">03 / SERWIS &amp; TESTY</span><h3>Czyszczenie, PTM i raport</h3><p>Robimy pomiary temperatur PRZED, czyścimy układ, aplikujemy PhaseSheet PTM / Putty / MX-7 i wykonujemy testy obciążeniowe PO.</p></div>
                   <div class="step-card"><span class="step-num">04 / ZWROT ESD</span><h3>Dokumentacja i odbiór</h3><p>Otrzymujesz zdjęcia z prac oraz zrzuty temperatur z HWiNFO64 / FurMark, a sprzęt wraca zabezpieczony antystatycznie (ESD).</p></div>
                 </div>
               </div>
 
-              <!-- SLAJD 4: SOFTWARE -->
-              <div class="info-slide" data-slide-index="3">
+              <!-- SLAJD 3: SOFTWARE -->
+              <div class="info-slide" data-slide-index="2">
                 <div class="section-header">
                   <h2>Systemy operacyjne i optymalizacja softu</h2>
-                  <p>Oprócz fizycznego serwisu chłodzenia stawiamy system na nogi i wyciskamy pełną responsywność.</p>
+                  <p>Oprócz fizycznego serwisu chłodzenia stawiamy system na nogi i wyciskamy z niego pełną responsywność.</p>
                 </div>
                 <div class="materials-grid">
-                  <div class="material-card"><span class="material-tag">01 / WINDOWS 10 I 11</span><h3>Czysta instalacja i sterowniki</h3><p>Świeży system bez zbędnego bloatware oraz sprawdzone sterowniki chipsetu, karty graficznej i sieci.</p></div>
+                  <div class="material-card"><span class="material-tag">01 / WINDOWS 10 I 11</span><h3>Czysta instalacja i sterowniki</h3><p>Świeży system bez zbędnego bloatware oraz sprawdzone sterowniki chipsetu, karty graficznej i sieci pod stabilną pracę i gaming.</p></div>
                   <div class="material-card"><span class="material-tag">02 / SYSTEM LINUX</span><h3>Instalacja i konfiguracja</h3><p>Dobór dystrybucji pod konkretny sprzęt — od lekkich środowisk biurowych po stanowisko pracy i gaming na Protonie.</p></div>
                   <div class="material-card"><span class="material-tag">03 / OPTYMALIZACJA</span><h3>Mniej procesów w tle</h3><p>Porządek w autostarcie, zbędnych usługach oraz planach zasilania pod stabilny frametime i niższe temperatury w spoczynku.</p></div>
                   <div class="material-card"><span class="material-tag">04 / BEZPIECZEŃSTWO</span><h3>Kopia zapasowa danych</h3><p>Zabezpieczenie ważnych dokumentów, zdjęć i zapisów gier przed reinstalacją lub migracją systemu.</p></div>
@@ -758,19 +3122,21 @@
           </div>
         </section>
 
+        <!-- FAQ -->
         <section id="faq">
           <div class="container">
             <div class="section-header"><h2>Najczęstsze pytania</h2></div>
             <div class="faq-list">
               <details class="faq-item"><summary>Jakie handheldy przyjmujecie na serwis chłodzenia?</summary><p>Serwisujemy wyłącznie przenośne komputery PC (handheldy PC): Steam Deck (LCD oraz OLED), ASUS ROG Ally / Ally X, Lenovo Legion Go oraz MSI Claw. Nie przyjmujemy konsol Nintendo Switch ani podobnych zamkniętych konsol.</p></details>
-              <details class="faq-item"><summary>Czy darmowy odbiór w Myślenicach naprawdę kosztuje 0 zł?</summary><p>Tak — na terenie Myślenic odbiór urządzenia spod drzwi oraz zwrot po wykonanej usłudze są całkowicie darmowe (0 zł), podobnie jak wstępna diagnoza temperatur.</p></details>
-              <details class="faq-item"><summary>Czy przyjmujecie kompletne komputery stacjonarne (PC)?</summary><p>Tak, przyjmujemy również całe zestawy PC — wyłącznie przy osobistym przywiezieniu i odbiorze na terenie Myślenic (nie realizujemy wysyłki Paczkomatem całych obudów ze względu na ryzyko uszkodzeń mechanicznych w transporcie).</p></details>
+              <details class="faq-item"><summary>Dlaczego KryoSheet nie jest dostępny w laptopach?</summary><p>Thermal Grizzly KryoSheet to pad grafenowy przewodzący prąd elektryczny — w laptopach z gęsto rozmieszczonymi elementami SMD wokół odkrytego rdzenia CPU/GPU bezpiecznym i równie wydajnym rozwiązaniem bez ryzyka zwarcia jest zmiennofazowy Thermal Grizzly PhaseSheet PTM.</p></details>
+              <details class="faq-item"><summary>Czy przyjmujecie kompletne PC-ety?</summary><p>Tak, przyjmujemy kompletne komputery stacjonarne (PC), ale wyłącznie przy osobistym przywiezieniu i odbiorze sprzętu — w przypadku całych zestawów nie wchodzi w grę ani odbiór door-to-door, ani wysyłka Paczkomatem (zbyt duże ryzyko uszkodzenia obudowy, chłodzenia lub karty graficznej w transporcie).</p></details>
               <details class="faq-item"><summary>Skąd mam pewność, jakie materiały zostały użyte w środku?</summary><p>Do każdego zlecenia otrzymujesz dokumentację zdjęciową z otwartego układu chłodzenia podczas aplikacji materiałów (Thermal Grizzly PhaseSheet PTM, Putty Basic, Arctic MX-7) oraz zrzuty ekranu z temperaturami PRZED i PO serwisie.</p></details>
               <details class="faq-item"><summary>Jak długo trwa wykonanie usługi?</summary><p>Standardowy czas realizacji dla laptopów, kart GPU oraz handheldów PC wynosi zazwyczaj 24–48 godzin od momentu odebrania sprzętu (w przypadku opcjonalnego zamówienia KryoSheet termin potwierdzamy indywidualnie).</p></details>
             </div>
           </div>
         </section>
 
+        <!-- KONTAKT -->
         <section id="kontakt">
           <div class="container">
             <div class="section-header"><h2>Kontakt i social media</h2><p>Napisz lub zadzwoń wygodnym dla Ciebie kanałem — odpowiadamy sprawnie z konkretną wyceną i terminem.</p></div>
@@ -820,7 +3186,7 @@
       </main>
     </div>
 
-    <!-- PODWIDOK 1C: NIEZBĘDNIK PC -->
+    <!-- PODWIDOK 1C: NIEZBĘDNIK PC (12 PROGRAMÓW + FILTRY + WYSZUKIWARKA) -->
     <div id="subview-service-apps" class="service-subview">
       <main>
         <section class="hero">
@@ -861,12 +3227,14 @@
           <div class="container">
             <div class="soon-panel">
               <div class="hero-eyebrow"><span class="hero-dot"></span>W PRZYGOTOWANIU • JUŻ NIEDŁUGO</div>
-              <h2>Konfigurator zestawów PC</h2>
-              <p>Moduł jest obecnie w przygotowaniu. Na ten moment zapraszamy do zakładki <strong>YouTube</strong> oraz <strong>Niezbędnika PC</strong>, a jeśli potrzebujesz pomocy w doborze podzespołów już teraz — odezwij się bezpośrednio.</p>
+              <h2>Konfigurator zestawów PC BRAND NEW</h2>
+              <p>
+                Pracujemy nad autorskim konfiguratorem zestawów komputerowych. Dobierzesz w nim podzespoły bez bottlenecków, sprawdzisz kompatybilność obudowy i chłodzenia oraz zamówisz złożenie PC od podstaw z aplikacją <strong>PhaseSheet PTM</strong> i pełnym raportem temperatur. Potrzebujesz wyceny zestawu już teraz? Odezwij się bezpośrednio!
+              </p>
               <div class="soon-actions">
-                <button type="button" class="btn-primary" data-service-subtab="service-apps">Przejdź do Niezbędnika PC</button>
+                <a href="#kontakt" class="btn-primary" data-service-subtab="service-main">Zapytaj o wycenę PC już teraz →</a>
+                <button type="button" class="btn-secondary" data-service-subtab="service-apps">Przejdź do Niezbędnika PC</button>
                 <button type="button" class="btn-secondary" data-service-subtab="service-youtube">Zobacz kanał YouTube</button>
-                <a href="#kontakt" class="btn-secondary" data-service-subtab="service-main">Kontakt indywidualny</a>
               </div>
             </div>
           </div>
@@ -875,7 +3243,9 @@
     </div>
   </div>
 
-  <!-- VIEW 2: OSOBNA ZAKŁADKA PARTNERA — PERFECT-PHONE MYŚLENICE -->
+  <!-- ======================================================================= -->
+  <!-- VIEW 2: OSOBNA ZAKŁADKA PARTNERA — PERFECT-PHONE MYŚLENICE              -->
+  <!-- ======================================================================= -->
   <div id="view-partner" class="page-view">
     <main>
       <section class="hero">
@@ -1030,42 +3400,123 @@
     </main>
   </div>
 
-  <!-- VIEW 3: REGULAMIN -->
+  <!-- ======================================================================= -->
+  <!-- VIEW 3: REGULAMIN                                                       -->
+  <!-- ======================================================================= -->
   <div id="view-regulamin" class="page-view">
     <main>
       <section class="hero">
         <div class="container">
+          <div class="hero-eyebrow">
+            <span class="hero-dot"></span>
+            DOKUMENT SERWISOWY • BRANDNEW PC
+          </div>
           <h1>Regulamin świadczenia usług</h1>
-          <div class="hero-cta-row"><button type="button" class="btn-secondary" data-switch-view="service" data-service-subtab="service-main">← Wróć do serwisu</button></div>
+          <div class="hero-cta-row">
+            <button type="button" class="btn-secondary" data-switch-view="service" data-service-subtab="service-main">← Wróć do serwisu i formularza</button>
+          </div>
+
           <article class="legal-doc">
+            <header class="legal-doc-header">
+              <p class="legal-doc-subtitle">Regulamin świadczenia usług serwisowych — BrandNew PC</p>
+            </header>
+
             <section class="legal-section">
-              <h2 class="legal-section-title"><span class="legal-sec-badge">§ 1</span><span>Postanowienia ogólne</span></h2>
+              <h2 class="legal-section-title">
+                <span class="legal-sec-badge">§ 1</span>
+                <span>Postanowienia ogólne</span>
+              </h2>
               <ol class="legal-ol">
-                <li>Niniejszy regulamin określa zasady świadczenia usług serwisowych oraz konserwacji układów chłodzenia pod nazwą <strong>BrandNew PC (BRAND NEW)</strong> na terenie Myślenic oraz wysyłkowo na obszarze Rzeczypospolitej Polskiej.</li>
-                <li>Kontakt z serwisem odbywa się telefonicznie pod numerem <strong>+48 730 963 314</strong>, drogą mailową (<strong>serwis.brandnew@gmail.com</strong>) lub za pośrednictwem oficjalnych profili w mediach społecznościowych.</li>
+                <li>
+                  Regulamin określa zasady świadczenia usług serwisowych pod nazwą <strong>BrandNew PC</strong> przez właściciela serwisu, prowadzącego działalność w miejscowości 32-400 Myślenice (dalej: <strong>„Serwis”</strong>), w ramach działalności nierejestrowanej zgodnie z art. 5 ustawy – Prawo przedsiębiorców (bez wpisu do CEIDG, bez rejestracji jako czynny podatnik VAT oraz bez obowiązkowego opłacania składek ZUS z tytułu tej działalności).
+                </li>
+                <li>
+                  Serwis prowadzi działalność w miejscowości <strong>Myślenice</strong> oraz za pośrednictwem strony internetowej <a href="https://www.brandnewpc.pl" target="_blank" rel="noopener">https://www.brandnewpc.pl</a>.
+                </li>
+                <li>
+                  Kontakt z Serwisem odbywa się telefonicznie pod numerem <a href="tel:+48730963314">+48 730 963 314</a>, za pośrednictwem komunikatorów i profili społecznościowych (m.in. Instagram: <a href="https://www.instagram.com/brandnew.pc/" target="_blank" rel="noopener">@brandnew.pc</a>, <a href="https://www.facebook.com/profile.php?id=61597084910406&locale=pl_PL" target="_blank" rel="noopener">Facebook</a>) lub poczty elektronicznej <a href="mailto:serwis.brandnew@gmail.com">serwis.brandnew@gmail.com</a>.
+                </li>
+                <li>
+                  Regulamin jest udostępniany Klientowi nieodpłatnie przed zawarciem umowy (w tym przed złożeniem zamówienia online na stronie lub nadaniem sprzętu do Serwisu). Złożenie zamówienia poprzez zaznaczenie odpowiedniego pola akceptacji Regulaminu na stronie <a href="https://www.brandnewpc.pl" target="_blank" rel="noopener">https://www.brandnewpc.pl</a> oznacza zawarcie wiążącej umowy o świadczenie usługi serwisowej na warunkach określonych w niniejszym Regulaminie.
+                </li>
               </ol>
             </section>
+
             <section class="legal-section">
-              <h2 class="legal-section-title"><span class="legal-sec-badge">§ 2</span><span>Zakres usług i wycena</span></h2>
+              <h2 class="legal-section-title">
+                <span class="legal-sec-badge">§ 2</span>
+                <span>Zakres usług, zasady przekazywania sprzętu i umowy zawierane na odległość</span>
+              </h2>
               <ol class="legal-ol">
-                <li>Serwis obejmuje czyszczenie układów chłodzenia, wymianę past termoprzewodzących, materiałów zmiennofazowych (PTM), kitu termoprzewodzącego (Thermal Putty) oraz usługi konfiguracji oprogramowania dla laptopów, kart graficznych (GPU), komputerów stacjonarnych PC oraz handheldów PC.</li>
-                <li>Wstępna diagnostyka temperatur oraz przedstawienie kosztorysu są bezpłatne (<strong>0 zł</strong>). Prace właściwe rozpoczynają się po akceptacji wyceny przez Klienta.</li>
-                <li>Ceny wyliczone w kalkulatorze internetowym uwzględniają aktualnie obowiązujące promocje czasowe.</li>
+                <li>
+                  BrandNew PC realizuje:
+                  <ul class="legal-ul">
+                    <li>serwis i konserwację układów chłodzenia (w tym czyszczenie, wymianę past termoprzewodzących, padów/kitów termicznych oraz mat/sheetów termicznych) w laptopach, kartach graficznych (GPU), komputerach stacjonarnych (PC) oraz handheldach PC,</li>
+                    <li>instalację, konfigurację i optymalizację systemów operacyjnych Windows 10, Windows 11 oraz dystrybucji Linux.</li>
+                  </ul>
+                </li>
+                <li>
+                  <strong>Diagnoza i wycena wynoszą 0 zł</strong> — pomiary temperatur i ocena stanu układu chłodzenia odbywają się bez zobowiązań, a ewentualne koszty materiałów i usługi są przedstawiane Klientowi przed przystąpieniem do właściwych prac.
+                </li>
+                <li>
+                  Sposoby przekazania i zwrotu sprzętu:
+                  <ul class="legal-ul">
+                    <li><strong>Myślenice:</strong> odbiór i zwrot sprzętu <strong>0 zł</strong> (na ustalonych warunkach lokalnych),</li>
+                    <li><strong>Wysyłka (Paczkomat InPost / kurier):</strong> dostępna dla wybranych urządzeń (laptopów, kart GPU, handheldów PC) po wcześniejszym opłaceniu wybranego pakietu z góry oraz zapoznaniu się z instrukcją bezpiecznego pakowania na stronie. Wysyłka sprzętu do Serwisu odbywa się na koszt i ryzyko nadawcy (Klienta), z obowiązkiem solidnego zapakowania sprzętu (ochrona ESD, unieruchomienie wewnątrz paczki, sztywny karton, odpowiednie ubezpieczenie przesyłki). Przesyłka zwrotna od Serwisu do Klienta jest ubezpieczana przez Serwis do wartości zadeklarowanej przez Klienta przed wysyłką,</li>
+                    <li><strong>Kompletne komputery stacjonarne (PC):</strong> przyjmowane i wydawane wyłącznie osobiście (bez wysyłki Paczkomatem i bez odbioru kurierskiego door-to-door ze względu na wysokie ryzyko uszkodzeń mechanicznych w transporcie).</li>
+                  </ul>
+                </li>
+                <li>
+                  W przypadku umów zawieranych na odległość (np. przy zleceniu usługi przez formularz na stronie internetowej, telefon lub komunikator z wysyłką sprzętu) Klient będący konsumentem (lub przedsiębiorcą na prawach konsumenta) ma prawo odstąpić od umowy w terminie <strong>14 dni</strong> od jej zawarcia bez podawania przyczyny. Jeżeli Klient żąda rozpoczęcia prac serwisowych przed upływem 14-dniowego terminu, składa wyraźne oświadczenie w tym zakresie (poprzez zaznaczenie odpowiedniego pola w formularzu zamówienia lub w korespondencji przed wysyłką sprzętu) i przyjmuje do wiadomości, że po pełnym wykonaniu usługi traci prawo do odstąpienia od umowy (art. 38 ust. 1 pkt 1 ustawy o prawach konsumenta).
+                </li>
               </ol>
             </section>
+
             <section class="legal-section">
-              <h2 class="legal-section-title"><span class="legal-sec-badge">§ 3</span><span>Przekazanie i wysyłka sprzętu</span></h2>
+              <h2 class="legal-section-title">
+                <span class="legal-sec-badge">§ 3</span>
+                <span>Odpowiedzialność, dane na dyskach i nieodebranie sprzętu</span>
+              </h2>
               <ol class="legal-ol">
-                <li>Na terenie miasta Myślenice odbiór sprzętu od Klienta oraz jego zwrot po wykonaniu usługi są bezpłatne (<strong>0 zł</strong>).</li>
-                <li>W przypadku realizacji wysyłkowej (Paczkomat InPost / kurier) Klient zobowiązany jest do odpowiedniego zabezpieczenia urządzenia przed uszkodzeniami mechanicznymi oraz wyładowaniami elektrostatycznymi (ESD) zgodnie z wytycznymi w zakładce „Wysyłka”.</li>
-                <li>Kompletne zestawy komputerowe PC przyjmowane są wyłącznie w formie odbioru osobistego na terenie Myślenic.</li>
+                <li>
+                  Klient przed przekazaniem urządzenia powinien samodzielnie wykonać kopię zapasową (backup) ważnych danych. Serwis dokłada należytej staranności podczas prac, jednak nie ponosi odpowiedzialności za utratę danych wynikającą z wcześniejszej awarii nośnika lub wad fabrycznych sprzętu.
+                </li>
+                <li>
+                  W przypadku urządzeń już uszkodzonych, przegrzewających się od dłuższego czasu, po zalaniu, po nieudanych próbach ingerencji osób trzecich lub z wadami ukrytymi płyt głównych, matryc, zawiasów, złączy czy akumulatorów — Serwis informuje Klienta o ryzykach przed wykonaniem czynności.
+                </li>
+                <li>
+                  Jeżeli w trakcie diagnozy lub prac wyjdą na jaw dodatkowe usterki niezwiązane bezpośrednio z pierwotnym zgłoszeniem albo wymagające zmiany wyceny, Serwis kontaktuje się z Klientem w celu uzyskania akceptacji dalszych kroków.
+                </li>
+                <li>
+                  Klient powinien odebrać sprzęt w terminie <strong>14 dni</strong> od dnia otrzymania informacji o zakończeniu usługi lub przedstawieniu wyceny (w przypadku rezygnacji z naprawy).
+                </li>
+                <li>
+                  Jeżeli sprzęt nie zostanie odebrany w powyższym terminie, Serwis wyznacza dodatkowy termin <strong>30 dni</strong> na odbiór (wraz z przypomnieniem/wezwaniem oraz informacją o naliczaniu opłaty po jego upływie). Po bezskutecznym upływie obu terminów (<strong>łącznie 44 dni</strong>) Serwis ma prawo naliczać opłatę za przechowanie sprzętu w wysokości <strong>5 zł za każdy rozpoczęty dzień zwłoki</strong>.
+                </li>
+                <li>
+                  Serwis może odstąpić od naliczenia lub częściowo zmniejszyć opłatę, o której mowa w ust. 5, jeżeli Klient poinformuje o przyczynie opóźnienia przed upływem wyznaczonego terminu i przedstawi uzasadniony powód.
+                </li>
               </ol>
             </section>
+
             <section class="legal-section">
-              <h2 class="legal-section-title"><span class="legal-sec-badge">§ 4</span><span>Dokumentacja prac i bezpieczeństwo danych</span></h2>
+              <h2 class="legal-section-title">
+                <span class="legal-sec-badge">§ 4</span>
+                <span>Rozliczenia, reklamacje i postanowienia końcowe</span>
+              </h2>
               <ol class="legal-ol">
-                <li>Do każdej usługi konserwacji układu chłodzenia Klient otrzymuje dokumentację zdjęciową z wykonanych prac oraz zrzuty pomiarów temperatur PRZED i PO serwisie.</li>
-                <li>Klient zobowiązany jest do wykonania kopii zapasowej ważnych danych przed przekazaniem urządzenia do serwisu (w szczególności przed usługami związanymi z reinstalacją lub optymalizacją systemu operacyjnego).</li>
+                <li>
+                  Wynagrodzenie za usługę oraz użyte materiały eksploatacyjne rozliczane jest zgodnie z wyceną zaakceptowaną przez Klienta (z uwzględnieniem ewentualnych promocji lub rabatów obowiązujących w chwili zgłoszenia). Płatności online realizowane są z góry za pośrednictwem operatora płatności lub przelewem/BLIK na telefon.
+                </li>
+                <li>
+                  Jako podmiot prowadzący działalność nierejestrowaną, Serwis nie wystawia faktur VAT; rozliczenie następuje na zasadach właściwych dla działalności nierejestrowanej (w tym na podstawie rachunku wystawianego na żądanie Klienta zgodnie z obowiązującymi przepisami).
+                </li>
+                <li>
+                  Wszelkie reklamacje dotyczące wykonanej usługi Klient może zgłaszać telefonicznie, mailowo lub za pośrednictwem komunikatorów wskazanych w § 1 ust. 3, podając opis zauważonej nieprawidłowości i warunki pracy urządzenia. Serwis rozpatruje reklamację i udziela odpowiedzi (na piśmie lub innym trwałym nośniku, np. e-mail) w terminie do <strong>14 dni</strong> od dnia jej otrzymania.
+                </li>
+                <li>
+                  W sprawach nieuregulowanych Regulaminem zastosowanie mają odpowiednie przepisy prawa polskiego, w szczególności Kodeksu cywilnego oraz ustawy o prawach konsumenta.
+                </li>
               </ol>
             </section>
           </article>
@@ -1074,33 +3525,180 @@
     </main>
   </div>
 
-  <!-- VIEW 4: RODO -->
+  <!-- ======================================================================= -->
+  <!-- VIEW 4: POLITYKA PRYWATNOŚCI / RODO                                     -->
+  <!-- ======================================================================= -->
   <div id="view-rodo" class="page-view">
     <main>
       <section class="hero">
         <div class="container">
+          <div class="hero-eyebrow">
+            <span class="hero-dot"></span>
+            OCHRONA DANYCH • RODO
+          </div>
           <h1>Polityka prywatności (RODO)</h1>
-          <div class="hero-cta-row"><button type="button" class="btn-secondary" data-switch-view="service" data-service-subtab="service-main">← Wróć do serwisu</button></div>
+          <div class="hero-cta-row">
+            <button type="button" class="btn-secondary" data-switch-view="service" data-service-subtab="service-main">← Wróć do serwisu i formularza</button>
+          </div>
+
           <article class="legal-doc">
+            <header class="legal-doc-header">
+              <p class="legal-doc-subtitle">Polityka prywatności i plików cookies (RODO) — brandnewpc.pl</p>
+            </header>
+
             <section class="legal-section">
-              <h2 class="legal-section-title"><span class="legal-sec-badge">§ 1</span><span>Administrator i zakres danych</span></h2>
+              <h2 class="legal-section-title">
+                <span class="legal-sec-badge">§ 1</span>
+                <span>Administrator danych osobowych</span>
+              </h2>
               <ol class="legal-ol">
-                <li>Dane osobowe podawane dobrowolnie przez Klienta podczas kontaktu (imię, numer telefonu, adres e-mail, dane do wysyłki Paczkomatem lub adres odbioru na terenie Myślenic) przetwarzane są wyłącznie w celu przygotowania wyceny, realizacji usługi serwisowej oraz zwrotu sprzętu.</li>
-                <li>Kontakt w sprawach dotyczących ochrony danych osobowych możliwy jest pod adresem e-mail: <strong>serwis.brandnew@gmail.com</strong>.</li>
+                <li>
+                  Administratorem danych osobowych przetwarzanych w związku z funkcjonowaniem serwisu <a href="https://www.brandnewpc.pl" target="_blank" rel="noopener">https://www.brandnewpc.pl</a> oraz realizacją usług serwisowych <strong>BrandNew PC</strong> jest właściciel serwisu prowadzący działalność nierejestrowaną w miejscowości 32-400 Myślenice (dalej: <strong>„Administrator”</strong>).
+                </li>
+                <li>
+                  Kontakt z Administratorem w sprawach dotyczących danych osobowych i prywatności: telefon <a href="tel:+48730963314">+48 730 963 314</a>, profil Instagram <a href="https://www.instagram.com/brandnew.pc/" target="_blank" rel="noopener">@brandnew.pc</a> lub adres e-mail <a href="mailto:serwis.brandnew@gmail.com">serwis.brandnew@gmail.com</a>.
+                </li>
               </ol>
             </section>
+
             <section class="legal-section">
-              <h2 class="legal-section-title"><span class="legal-sec-badge">§ 2</span><span>Podstawa prawna i przechowywanie</span></h2>
+              <h2 class="legal-section-title">
+                <span class="legal-sec-badge">§ 2</span>
+                <span>Cele, podstawy prawne oraz dobrowolność podania danych</span>
+              </h2>
               <ol class="legal-ol">
-                <li>Przetwarzanie danych odbywa się na podstawie art. 6 ust. 1 lit. b RODO (niezbędność do wykonania umowy lub podjęcia działań przed jej zawarciem) oraz art. 6 ust. 1 lit. c RODO (obowiązki księgowo-podatkowe).</li>
-                <li>Strona internetowa <strong>brandnewpc.pl</strong> wykorzystuje pamięć lokalną przeglądarki (<code>localStorage</code>) wyłącznie w celu zapamiętania wybranego przez użytkownika motywu kolorystycznego (jasny / ciemny) i nie stosuje reklamowych plików śledzących.</li>
-                <li>Każdej osobie przysługuje prawo dostępu do swoich danych, ich sprostowania, usunięcia lub ograniczenia przetwarzania.</li>
+                <li>
+                  Dane osobowe (takie jak imię i nazwisko lub nick, numer telefonu, adres e-mail, adres lub kod Paczkomatu do wysyłki/odbioru sprzętu, dane zawarte w formularzu zamówienia, korespondencji lub protokole przyjęcia sprzętu) przetwarzane są wyłącznie w zakresie niezbędnym do:
+                  <ul class="legal-ul">
+                    <li>przygotowania wyceny, rejestracji zamówienia online, obsługi płatności, kontaktu i realizacji usługi serwisowej (<strong>art. 6 ust. 1 lit. b RODO</strong> — podjęcie działań na żądanie osoby, której dane dotyczą, lub wykonanie umowy),</li>
+                    <li>wypełnienia obowiązków prawnych i podatkowych ciążących na Administratorze, w tym prowadzenia uproszczonej ewidencji sprzedaży oraz wystawiania rachunków w ramach działalności nierejestrowanej (<strong>art. 6 ust. 1 lit. c RODO</strong>),</li>
+                    <li>ustalenia, dochodzenia lub obrony przed roszczeniami oraz bieżącej komunikacji z Klientem (<strong>art. 6 ust. 1 lit. f RODO</strong> — prawnie uzasadniony interes Administratora).</li>
+                  </ul>
+                </li>
+                <li>
+                  Podanie danych osobowych jest <strong>dobrowolne</strong>, jednak niezbędne do złożenia zamówienia, przygotowania wyceny, kontaktu, przyjęcia i zwrotu sprzętu oraz realizacji usługi serwisowej.
+                </li>
+              </ol>
+            </section>
+
+            <section class="legal-section">
+              <h2 class="legal-section-title">
+                <span class="legal-sec-badge">§ 3</span>
+                <span>Czas przechowywania danych, odbiorcy oraz przekazywanie poza EOG</span>
+              </h2>
+              <ol class="legal-ol">
+                <li>
+                  Dane związane z realizacją usługi i uproszczoną ewidencją sprzedaży przechowywane są przez okres wymagany przepisami prawa podatkowego (co do zasady <strong>5 lat</strong> licząc od końca roku kalendarzowego, w którym powstał obowiązek podatkowy) oraz przez czas niezbędny do obsługi ewentualnych reklamacji lub roszczeń.
+                </li>
+                <li>
+                  Odbiorcami danych mogą być wyłącznie podmioty wspierające realizację usługi lub funkcjonowanie strony: operatorzy pocztowi, kurierscy i paczkomatowi (InPost — przy wysyłce sprzętu), operatorzy płatności elektronicznych (np. Stripe przy płatnościach online) oraz dostawcy usług chmurowych/arkuszy ewidencyjnych (Google Workspace), poczty elektronicznej i komunikatorów (Meta Platforms — Facebook/Instagram) wyłącznie w zakresie niezbędnym do obsługi zgłoszenia.
+                </li>
+                <li>
+                  W związku z korzystaniem z usług podmiotów takich jak Google, Stripe czy Meta Platforms dane osobowe mogą być przekazywane poza Europejski Obszar Gospodarczy (do USA) na podstawie decyzji Komisji Europejskiej stwierdzającej odpowiedni stopień ochrony w ramach programu <strong>EU-US Data Privacy Framework</strong> oraz standardowych klauzul umownych.
+                </li>
+              </ol>
+            </section>
+
+            <section class="legal-section">
+              <h2 class="legal-section-title">
+                <span class="legal-sec-badge">§ 4</span>
+                <span>Prawa osoby, której dane dotyczą</span>
+              </h2>
+              <p class="legal-lead">Każdej osobie, której dane dotyczą, przysługuje prawo do:</p>
+              <ul class="legal-ul">
+                <li><strong>dostępu</strong> do swoich danych oraz otrzymania ich kopii,</li>
+                <li><strong>sprostowania</strong> (poprawiania) nieprawidłowych lub niekompletnych danych,</li>
+                <li><strong>żądania usunięcia</strong> danych lub <strong>ograniczenia</strong> ich przetwarzania (w przypadkach przewidzianych przez RODO),</li>
+                <li><strong>wniesienia sprzeciwu</strong> wobec przetwarzania opartego na art. 6 ust. 1 lit. f RODO,</li>
+                <li><strong>przenoszenia danych</strong> (w zakresie określonym w RODO),</li>
+                <li><strong>wniesienia skargi</strong> do organu nadzorczego — <strong>Prezesa Urzędu Ochrony Danych Osobowych</strong> (ul. Stawki 2, 00-193 Warszawa).</li>
+              </ul>
+            </section>
+
+            <section class="legal-section">
+              <h2 class="legal-section-title">
+                <span class="legal-sec-badge">§ 5</span>
+                <span>Pliki cookies i logi techniczne</span>
+              </h2>
+              <ol class="legal-ol">
+                <li>
+                  Strona <a href="https://www.brandnewpc.pl" target="_blank" rel="noopener">https://www.brandnewpc.pl</a> wykorzystuje wyłącznie pliki cookies oraz mechanizmy pamięci przeglądarki (np. <code>localStorage</code>) niezbędne do prawidłowego działania witryny (m.in. obsługi trybu ciemnego/jasnego, kalkulatora wyceny i formularza zamówienia). Strona nie wykorzystuje cookies marketingowych.
+                </li>
+                <li>
+                  Serwer hostingowy może zapisywać standardowe logi techniczne (np. adres IP, czas żądania, typ przeglądarki) w celach bezpieczeństwa i utrzymania stabilności serwisu.
+                </li>
               </ol>
             </section>
           </article>
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MANDATORY SCROLL-TO-BOTTOM MODAL FOR PACZKOMAT SHIPPING                 -->
+  <!-- ======================================================================= -->
+  <div class="packing-modal-backdrop" id="packingLockModal" role="dialog" aria-modal="true" aria-labelledby="packingModalTitle">
+    <div class="packing-modal-dialog">
+      <div class="packing-modal-head">
+        <div class="packing-head-top">
+          <span class="packing-head-badge">WYSYŁKA PACZKOMAT INPOST • 6 ZASAD</span>
+          <span class="packing-pct-pill" id="packingPctPill">0%</span>
+        </div>
+        <h3 id="packingModalTitle">Jak bezpiecznie zapakować paczkę przed wysyłką?</h3>
+        <p>Zapoznaj się z poniższymi zasadami (na telefonie przewiń do końca, na dużym ekranie całość odblokowuje się automatycznie).</p>
+        <div class="packing-progress-track">
+          <div class="packing-progress-fill" id="packingProgressFill"></div>
+        </div>
+      </div>
+
+      <div class="packing-modal-scroll" id="packingModalScroll">
+        <div class="packing-scroll-inner" id="packingScrollInner">
+          <div class="packing-step-item critical">
+            <span class="packing-step-tag">01 / PRIORYTET NR 1</span>
+            <h4>Oryginalne pudełko i wytłoczki</h4>
+            <p>Jeśli posiadasz fabryczne pudełko od karty graficznej, laptopa lub handhelda wraz z oryginalnymi piankami lub wytłoczkami — zawsze użyj ich w pierwszej kolejności. Fabryczne wypełnienie najlepiej tłumi wstrząsy w sortowni InPost.</p>
+          </div>
+
+          <div class="packing-step-item critical">
+            <span class="packing-step-tag">02 / KARTY GRAFICZNE (GPU)</span>
+            <h4>Ochrona antystatyczna ESD (bez folii na gołe PCB)</h4>
+            <p>Włóż kartę w worek antystatyczny (ESD) lub owiń ją najpierw w czysty papier pakowy albo tekturę falistą. <strong>Nigdy nie owijaj gołej karty graficznej bezpośrednio w zwykłą folię bąbelkową</strong> — ładunki elektrostatyczne mogą uszkodzić elektronikę na laminacie. Dopiero na warstwę ESD/papieru nawiń folię bąbelkową.</p>
+          </div>
+
+          <div class="packing-step-item">
+            <span class="packing-step-tag">03 / LAPTOPY I ULTRABOOKI</span>
+            <h4>Zabezpieczenie matrycy przed klawiaturą</h4>
+            <p>Przed zamknięciem klapy włóż między ekran a klawiaturę cienką piankę ochronną, arkusz czystego papieru lub miękką mikrofibrę, aby klawisze nie odcisnęły się na matrycy. Owiń zamkniętego laptopa minimum 3–4 warstwami folii bąbelkowej.</p>
+          </div>
+
+          <div class="packing-step-item">
+            <span class="packing-step-tag">04 / HANDHELDY PC</span>
+            <h4>Sztywne etui + ochrona gałek analogowych</h4>
+            <p>Umieść konsolę (Steam Deck, ROG Ally, Legion Go, MSI Claw) w oryginalnym, sztywnym etui transportowym — chroni ono analogi i spusty przed wyłamaniem. Całe etui włóż następnie do zewnętrznego kartonu z wypełnieniem.</p>
+          </div>
+
+          <div class="packing-step-item critical">
+            <span class="packing-step-tag">05 / KARTON ZEWNĘTRZNY I UBEZPIECZENIE</span>
+            <h4>Zero luzu w środku + ubezpieczenie przesyłki</h4>
+            <p>Włóż zabezpieczony sprzęt do grubego, nieuszkodzonego kartonu i wypełnij wszystkie puste przestrzenie (zgniecionym papierem, poduszkami powietrznymi lub pianką), tak aby przy potrząśnięciu nic nie drgnęło. Przy nadaniu w InPost <strong>zaznacz ubezpieczenie do realnej wartości sprzętu</strong>.</p>
+          </div>
+
+          <div class="packing-step-item">
+            <span class="packing-step-tag">06 / IDENTYFIKACJA ZGŁOSZENIA</span>
+            <h4>Kartka z numerem zamówienia wewnątrz paczki</h4>
+            <p>Przed zaklejeniem kartonu włóż do środka kartkę z Twoim <strong>numerem zamówienia (np. BNP-...)</strong>, imieniem oraz numerem telefonu — przyspieszy to przyjęcie sprzętu i rozpoczęcie testów PRZED serwisem.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="packing-modal-foot">
+        <span class="packing-lock-hint" id="packingLockHint">Przewiń instrukcję do końca, aby odblokować (0%)</span>
+        <button type="button" class="btn-primary" id="confirmPackingBtn" disabled>
+          Zapoznałem się — wróć do formularza ✓
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- FOOTER -->
@@ -1222,7 +3820,11 @@
             switchServiceSubtab(el.dataset.serviceSubtab, false);
           }
           if (isSectionAnchor) {
-            const targetEl = document.querySelector(href);
+            const carouselMap = { "#materialy": 0, "#proces": 1, "#software": 2 };
+            if (href in carouselMap) {
+              showInfoSlide(carouselMap[href]);
+            }
+            const targetEl = document.querySelector(href in carouselMap ? "#info-hub" : href);
             if (targetEl) {
               setTimeout(function () {
                 targetEl.scrollIntoView({ behavior: "smooth" });
@@ -1240,7 +3842,7 @@
       }
 
       // =========================================================================
-      // 3. KARUZELA 4-W-1 + SWIPE MOBILNY + HASH SYNC
+      // 3. KARUZELA 3-W-1 (MATERIAŁY / REALIZACJA / SOFTWARE) + SWIPE + HASH SYNC
       // =========================================================================
       const slides = document.querySelectorAll(".info-slide");
       const pills = document.querySelectorAll(".info-pill-btn");
@@ -1295,8 +3897,8 @@
         } else if (hash === "#konfigurator") {
           switchPageView("service", true);
           switchServiceSubtab("service-configurator", true);
-        } else if (hash in { "#wysylka": 0, "#materialy": 1, "#proces": 2, "#software": 3 }) {
-          const map = { "#wysylka": 0, "#materialy": 1, "#proces": 2, "#software": 3 };
+        } else if (hash in { "#materialy": 0, "#proces": 1, "#software": 2 }) {
+          const map = { "#materialy": 0, "#proces": 1, "#software": 2 };
           switchPageView("service", false);
           switchServiceSubtab("service-main", false);
           showInfoSlide(map[hash]);
@@ -1306,7 +3908,7 @@
       syncFromHash();
 
       // =========================================================================
-      // 4. KONFIGURACJA PROMOCJI, DANYCH KONTAKTOWYCH I USŁUG
+      // 4. KONFIGURACJA PROMOCJI, DANYCH KONTAKTOWYCH, INTEGRACJI I USŁUG
       // =========================================================================
       const PROMO_CONFIG = {
         startText: "24.11.2026",
@@ -1336,6 +3938,13 @@
         facebookUrl: "https://www.facebook.com/profile.php?id=61597084910406&locale=pl_PL",
         youtubeLabel: "Ku7lqa",
         youtubeUrl: "https://www.youtube.com/@Ku7lqa",
+
+        // INTEGRACJA Z ARKUSZEM GOOGLE SHEETS (wklej URL wdrożonego Google Apps Script)
+        googleSheetsWebhookUrl: "",
+
+        // OPCJONALNY LINK DO BRAMKI STRIPE CHECKOUT / PAYMENT LINK (BLIK + KARTY)
+        stripePaymentUrl: "",
+
         youtubeFeatured: [
           { tag: "01 / SERWIS & TEMPERATURY", title: "Testy chłodzenia PRZED i PO serwisie", description: "Pomiary temperatur rdzenia, HotSpot oraz pamięci VRAM przed i po aplikacji Thermal Grizzly PhaseSheet PTM oraz Putty Basic." },
           { tag: "02 / DIAGNOSTYKA & SOFT", title: "Diagnostyka sprzętu i optymalizacja systemu", description: "Jak sprawdzić kondycję podzespołów w HWiNFO64, wyczyścić Windowsa ze zbędnych procesów i ustabilizować klatki." },
@@ -1380,7 +3989,7 @@
       };
 
       // =========================================================================
-      // 5. RENDEROWANIE NIEZBĘDNIKA PC
+      // 5. RENDEROWANIE NIEZBĘDNIKA PC (12 PROGRAMÓW + FILTRY + WYSZUKIWARKA)
       // =========================================================================
       const toolsGrid = document.getElementById("toolsGrid");
       const toolsSearchInput = document.getElementById("toolsSearchInput");
@@ -1438,15 +4047,18 @@
       }
 
       // =========================================================================
-      // 7. KALKULATOR CEN I GENERATOR WIADOMOŚCI
+      // 7. KALKULATOR, BLOKADA INSTRUKCJI PACZKOMATU I ZAMÓWIENIE ONLINE
       // =========================================================================
       const categoryNames = {
         laptops: "Laptopy",
         gpu: "GPU (Karty graficzne)",
         handheld: "Handheld PC"
       };
+
       let currentCategory = "laptops";
       let selectedServiceId = "lap-pro";
+      let packingGuideConfirmed = false;
+      let latestPricing = { base: 0, percent: 0, saved: 0, final: 0, title: "" };
 
       const cardsGrid = document.getElementById("cardsGrid");
       const handheldNotice = document.getElementById("handheldNotice");
@@ -1462,6 +4074,154 @@
       const summaryFinalPrice = document.getElementById("summaryFinalPrice");
       const generatedMessage = document.getElementById("generatedMessage");
       const copyMsgBtn = document.getElementById("copyMsgBtn");
+
+      // Packing Lock Modal Elements
+      const packingLockModal = document.getElementById("packingLockModal");
+      const packingModalScroll = document.getElementById("packingModalScroll");
+      const packingScrollInner = document.getElementById("packingScrollInner");
+      const packingProgressFill = document.getElementById("packingProgressFill");
+      const packingPctPill = document.getElementById("packingPctPill");
+      const packingLockHint = document.getElementById("packingLockHint");
+      const confirmPackingBtn = document.getElementById("confirmPackingBtn");
+      const packingStatusPill = document.getElementById("packingStatusPill");
+      const packingStatusText = document.getElementById("packingStatusText");
+      const reopenPackingBtn = document.getElementById("reopenPackingBtn");
+
+      // Order & Payment Form Elements
+      const clientLocationLabel = document.getElementById("clientLocationLabel");
+      const clientLocationInput = document.getElementById("clientLocationInput");
+      const paymentMethodSelect = document.getElementById("paymentMethodSelect");
+      const submitOrderBtn = document.getElementById("submitOrderBtn");
+      const onlineOrderForm = document.getElementById("onlineOrderForm");
+      const orderErrorBox = document.getElementById("orderErrorBox");
+      const orderResultBox = document.getElementById("orderResultBox");
+
+      function isPaczkomatSelected() {
+        return logisticsSelect.value.toLowerCase().includes("paczkomat");
+      }
+
+      function updatePackingScrollState() {
+        if (!packingModalScroll || !packingLockModal.classList.contains("open")) return;
+
+        const maxScroll = packingModalScroll.scrollHeight - packingModalScroll.clientHeight;
+        // Na dużych monitorach (lub przy skalowaniu DPI 125%/150%) treść mieści się w oknie
+        // albo ma minimalny zapas <= 12px — odblokowujemy od razu bez blokady przejścia dalej
+        const fitsWithoutScroll = maxScroll <= 12;
+        const reachedBottom = (packingModalScroll.scrollTop + packingModalScroll.clientHeight) >= (packingModalScroll.scrollHeight - 10);
+
+        let pct = 100;
+        if (!fitsWithoutScroll && !reachedBottom) {
+          pct = Math.min(99, Math.max(0, Math.round((packingModalScroll.scrollTop / maxScroll) * 100)));
+        }
+
+        const isUnlocked = fitsWithoutScroll || reachedBottom || pct >= 95 || packingGuideConfirmed;
+        const displayPct = isUnlocked ? 100 : pct;
+
+        packingProgressFill.style.width = displayPct + "%";
+        if (packingPctPill) {
+          packingPctPill.textContent = displayPct + "%";
+          packingPctPill.classList.toggle("done", isUnlocked);
+        }
+
+        if (isUnlocked) {
+          confirmPackingBtn.disabled = false;
+          packingLockHint.classList.add("unlocked");
+          packingLockHint.textContent = fitsWithoutScroll
+            ? "Cała instrukcja widoczna na ekranie (100%) — możesz potwierdzić"
+            : "Instrukcja przeczytana (100%) — możesz teraz wrócić do formularza";
+        } else {
+          confirmPackingBtn.disabled = true;
+          packingLockHint.classList.remove("unlocked");
+          packingLockHint.textContent = "Przewiń instrukcję do końca, aby odblokować (" + displayPct + "%)";
+        }
+      }
+
+      function openMandatoryPackingGuide() {
+        if (!packingLockModal || !packingModalScroll) return;
+        packingModalScroll.scrollTop = 0;
+        packingLockModal.classList.add("open");
+        document.body.classList.add("modal-open");
+
+        requestAnimationFrame(function () {
+          updatePackingScrollState();
+          setTimeout(updatePackingScrollState, 80);
+          setTimeout(updatePackingScrollState, 250);
+        });
+      }
+
+      if (packingModalScroll) {
+        packingModalScroll.addEventListener("scroll", updatePackingScrollState, { passive: true });
+      }
+      window.addEventListener("resize", updatePackingScrollState, { passive: true });
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(updatePackingScrollState);
+      }
+      if (typeof ResizeObserver !== "undefined" && packingModalScroll) {
+        const packingResizeObs = new ResizeObserver(function () {
+          updatePackingScrollState();
+        });
+        packingResizeObs.observe(packingModalScroll);
+        if (packingScrollInner) packingResizeObs.observe(packingScrollInner);
+      }
+
+      if (confirmPackingBtn) {
+        confirmPackingBtn.addEventListener("click", function () {
+          if (confirmPackingBtn.disabled) return;
+          packingGuideConfirmed = true;
+          packingLockModal.classList.remove("open");
+          document.body.classList.remove("modal-open");
+          updateLogisticsUI();
+
+          const orderBox = document.getElementById("orderFormBox");
+          if (orderBox) {
+            orderBox.scrollIntoView({ behavior: "smooth" });
+          }
+        });
+      }
+
+      if (reopenPackingBtn) {
+        reopenPackingBtn.addEventListener("click", function () {
+          openMandatoryPackingGuide();
+        });
+      }
+
+      function updateLogisticsUI() {
+        const paczkomat = isPaczkomatSelected();
+        if (paczkomat) {
+          packingStatusPill.classList.add("visible");
+          if (packingGuideConfirmed) {
+            packingStatusPill.classList.remove("pending");
+            packingStatusPill.classList.add("confirmed");
+            packingStatusText.textContent = "✓ Instrukcja pakowania Paczkomatu potwierdzona";
+            reopenPackingBtn.textContent = "Podgląd";
+          } else {
+            packingStatusPill.classList.remove("confirmed");
+            packingStatusPill.classList.add("pending");
+            packingStatusText.textContent = "Wymagane przewinięcie instrukcji pakowania";
+            reopenPackingBtn.textContent = "Otwórz instrukcję";
+          }
+
+          if (clientLocationLabel) clientLocationLabel.textContent = "Kod Paczkomatu InPost do zwrotu (np. MYS01M) *";
+          if (clientLocationInput) clientLocationInput.placeholder = "np. MYS01M lub adres Paczkomatu";
+
+          Array.from(paymentMethodSelect.options).forEach(function (opt) {
+            if (opt.value.includes("Przy odbiorze")) {
+              opt.disabled = true;
+            }
+          });
+          if (paymentMethodSelect.value.includes("Przy odbiorze")) {
+            paymentMethodSelect.selectedIndex = 0;
+          }
+        } else {
+          packingStatusPill.classList.remove("visible");
+          if (clientLocationLabel) clientLocationLabel.textContent = "Adres / dzielnica odbioru w Myślenicach *";
+          if (clientLocationInput) clientLocationInput.placeholder = "np. ul. Słoneczna / Zarabie";
+
+          Array.from(paymentMethodSelect.options).forEach(function (opt) {
+            opt.disabled = false;
+          });
+        }
+      }
 
       function getDiscountPercent(basePrice, forceKryo) {
         if (basePrice <= 0 || !isPromoActive) return 0;
@@ -1530,12 +4290,29 @@
         const activeTitle = isKryo ? "Pakiet Kryo — KryoSheet + Putty" : service.title;
         const totalBase = isKryo ? (proService.price + 40) : service.price;
         const pricing = calculatePrice(totalBase, isKryo);
+        latestPricing = {
+          base: pricing.base,
+          percent: pricing.percent,
+          saved: pricing.saved,
+          final: pricing.final,
+          title: activeTitle
+        };
 
         summaryServiceName.textContent = activeTitle;
         summaryBasePrice.textContent = pricing.base + " zł";
         summaryDiscountLabel.textContent = "Rabat na start (-" + pricing.percent + "%):";
         summaryDiscountValue.textContent = pricing.saved > 0 ? ("-" + pricing.saved + " zł") : "0 zł";
         summaryFinalPrice.textContent = pricing.final + " zł";
+
+        if (submitOrderBtn) {
+          if (pricing.final === 0) {
+            submitOrderBtn.textContent = "Zarezerwuj darmową diagnozę (0 zł) →";
+          } else if (paymentMethodSelect.value.includes("Przy odbiorze")) {
+            submitOrderBtn.textContent = "Złóż zamówienie (płatność przy odbiorze " + pricing.final + " zł) →";
+          } else {
+            submitOrderBtn.textContent = "Zamawiam i płacę " + pricing.final + " zł →";
+          }
+        }
 
         const modelText = deviceModelInput.value.trim() || "do podania";
         const logisticsText = logisticsSelect.value;
@@ -1579,10 +4356,183 @@
       });
 
       deviceModelInput.addEventListener("input", updateSummary);
-      logisticsSelect.addEventListener("change", updateSummary);
+      paymentMethodSelect.addEventListener("change", updateSummary);
+
+      logisticsSelect.addEventListener("change", function () {
+        updateSummary();
+        updateLogisticsUI();
+        if (isPaczkomatSelected() && !packingGuideConfirmed) {
+          openMandatoryPackingGuide();
+        }
+      });
+
       kryoAddon.addEventListener("change", function () {
         renderCards();
         updateSummary();
+      });
+
+      // Przełączanie trybu: Zamów i opłać online vs Szybka wiadomość
+      document.querySelectorAll(".checkout-mode-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".checkout-mode-btn").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          const mode = btn.dataset.checkoutMode;
+          document.getElementById("paneOnlineOrder").classList.toggle("active", mode === "online");
+          document.getElementById("paneQuickMessage").classList.toggle("active", mode === "message");
+        });
+      });
+
+      // Wysyłka zamówienia online + integracja z Google Sheets + instrukcje płatności
+      if (onlineOrderForm) {
+        onlineOrderForm.addEventListener("submit", async function (e) {
+          e.preventDefault();
+          orderErrorBox.classList.remove("visible");
+
+          const modelVal = deviceModelInput.value.trim();
+          const nameVal = document.getElementById("clientNameInput").value.trim();
+          const phoneVal = document.getElementById("clientPhoneInput").value.trim();
+          const emailVal = document.getElementById("clientEmailInput").value.trim();
+          const locationVal = clientLocationInput.value.trim();
+          const notesVal = document.getElementById("clientNotesInput").value.trim();
+          const regChecked = document.getElementById("acceptRegulaminCheck").checked;
+          const distChecked = document.getElementById("acceptDistanceCheck").checked;
+
+          if (!modelVal) {
+            orderErrorBox.textContent = "Podaj model urządzenia po lewej stronie (np. Lenovo Legion 5 / RTX 3070).";
+            orderErrorBox.classList.add("visible");
+            deviceModelInput.focus();
+            return;
+          }
+
+          if (isPaczkomatSelected() && !packingGuideConfirmed) {
+            orderErrorBox.textContent = "Przed wysyłką Paczkomatem musisz przeczytać i przewinąć do końca instrukcję pakowania.";
+            orderErrorBox.classList.add("visible");
+            openMandatoryPackingGuide();
+            return;
+          }
+
+          if (!nameVal || !phoneVal || !emailVal || !locationVal) {
+            orderErrorBox.textContent = "Uzupełnij wszystkie wymagane pola kontaktowe (imię/nick, telefon, e-mail oraz adres/Paczkomat).";
+            orderErrorBox.classList.add("visible");
+            return;
+          }
+
+          if (!regChecked || !distChecked) {
+            orderErrorBox.textContent = "Zaznacz obie wymagane zgody (Regulamin i RODO oraz żądanie rozpoczęcia usługi przed upływem 14 dni).";
+            orderErrorBox.classList.add("visible");
+            return;
+          }
+
+          const now = new Date();
+          const dateStamp = now.getFullYear().toString() +
+            String(now.getMonth() + 1).padStart(2, "0") +
+            String(now.getDate()).padStart(2, "0");
+          const randNum = Math.floor(1000 + Math.random() * 9000);
+          const orderId = "BNP-" + dateStamp + "-" + randNum;
+
+          const orderPayload = {
+            orderId: orderId,
+            timestamp: now.toLocaleString("pl-PL"),
+            category: categoryNames[currentCategory],
+            serviceTitle: latestPricing.title,
+            deviceModel: modelVal,
+            logistics: logisticsSelect.value,
+            locationOrPaczkomat: locationVal,
+            basePrice: latestPricing.base,
+            discountPercent: latestPricing.percent,
+            finalPrice: latestPricing.final,
+            paymentMethod: paymentMethodSelect.value,
+            clientName: nameVal,
+            clientPhone: phoneVal,
+            clientEmail: emailVal,
+            notes: notesVal,
+            regulaminAccepted: true,
+            distanceConsentAccepted: true,
+            paymentStatus: latestPricing.final === 0
+              ? "DIAGNOZA 0 ZŁ"
+              : (paymentMethodSelect.value.includes("Przy odbiorze") ? "PŁATNOŚĆ PRZY ODBIORZE" : "OCZEKUJE NA WPŁATĘ")
+          };
+
+          submitOrderBtn.disabled = true;
+          submitOrderBtn.textContent = "Zapisywanie zamówienia...";
+
+          if (CONFIG.googleSheetsWebhookUrl) {
+            try {
+              await fetch(CONFIG.googleSheetsWebhookUrl, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(orderPayload)
+              });
+            } catch (err) {
+              console.warn("Google Sheets webhook warning:", err);
+            }
+          }
+
+          document.getElementById("resultOrderId").textContent = orderId;
+          document.getElementById("payAmountDisplay").textContent = latestPricing.final + " zł";
+          document.getElementById("payPhoneCode").textContent = CONFIG.phoneDisplay;
+          document.getElementById("payTitleCode").textContent = orderId + " " + modelVal;
+
+          const stripeRow = document.getElementById("stripeDirectRow");
+          const stripeBtn = document.getElementById("stripeCheckoutBtn");
+          if (CONFIG.stripePaymentUrl && latestPricing.final > 0 && paymentMethodSelect.value.includes("Stripe")) {
+            stripeRow.style.display = "flex";
+            const sep = CONFIG.stripePaymentUrl.includes("?") ? "&" : "?";
+            stripeBtn.href = CONFIG.stripePaymentUrl + sep + "client_reference_id=" + encodeURIComponent(orderId) + "&prefilled_email=" + encodeURIComponent(emailVal);
+          } else {
+            stripeRow.style.display = "none";
+          }
+
+          const leadEl = document.getElementById("resultOrderLead");
+          if (latestPricing.final === 0) {
+            leadEl.textContent = "Zarezerwowano darmową diagnozę (0 zł). Skontaktujemy się niebawem w celu ustalenia odbioru lub wysyłki.";
+            document.getElementById("paymentDetailsCard").style.display = "none";
+          } else if (paymentMethodSelect.value.includes("Przy odbiorze")) {
+            leadEl.textContent = "Zamówienie zarejestrowane! Płatność (" + latestPricing.final + " zł) nastąpi przy odbiorze sprzętu w Myślenicach.";
+            document.getElementById("paymentDetailsCard").style.display = "none";
+          } else {
+            leadEl.textContent = "Zamówienie zapisane! Aby potwierdzić rezerwację terminu, opłać wybraną usługę poniższymi danymi:";
+            document.getElementById("paymentDetailsCard").style.display = "block";
+          }
+
+          const confirmSummary =
+            "Zamówienie BRAND NEW: " + orderId + "\n" +
+            "Sprzęt: " + modelVal + " (" + categoryNames[currentCategory] + ")\n" +
+            "Pakiet: " + latestPricing.title + "\n" +
+            "Kwota: " + latestPricing.final + " zł\n" +
+            "Przekazanie: " + logisticsSelect.value + " (" + locationVal + ")\n" +
+            "Klient: " + nameVal + ", tel. " + phoneVal;
+
+          document.getElementById("confirmSmsBtn").href = "sms:" + CONFIG.phoneRaw + "?body=" + encodeURIComponent(confirmSummary);
+          document.getElementById("confirmMailBtn").href = "mailto:" + CONFIG.email + "?subject=" + encodeURIComponent("Zamówienie " + orderId + " — BRAND NEW") + "&body=" + encodeURIComponent(confirmSummary);
+
+          onlineOrderForm.style.display = "none";
+          orderResultBox.classList.add("visible");
+          submitOrderBtn.disabled = false;
+        });
+      }
+
+      const newOrderResetBtn = document.getElementById("newOrderResetBtn");
+      if (newOrderResetBtn) {
+        newOrderResetBtn.addEventListener("click", function () {
+          orderResultBox.classList.remove("visible");
+          onlineOrderForm.style.display = "block";
+          updateSummary();
+        });
+      }
+
+      document.querySelectorAll(".mini-copy-btn").forEach(function (btn) {
+        btn.addEventListener("click", async function () {
+          const targetEl = document.getElementById(btn.dataset.copyTarget);
+          if (!targetEl) return;
+          try {
+            await navigator.clipboard.writeText(targetEl.textContent.trim());
+            const old = btn.textContent;
+            btn.textContent = "OK ✓";
+            setTimeout(function () { btn.textContent = old; }, 1600);
+          } catch (e) {}
+        });
       });
 
       function showCopiedFeedback() {
@@ -1657,6 +4607,7 @@
       renderDiagnosticTools();
       renderCards();
       updateSummary();
+      updateLogisticsUI();
     });
   </script>
 </body>
